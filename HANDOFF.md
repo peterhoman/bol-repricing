@@ -104,6 +104,13 @@ Dus liever een externe wekker; keuze voorgelegd.
 BE bevestigt (2 dec, 2208 geplande runs 1/9-2/12): precies dezelfde
 vertraging (sept ~4 u, eind nov 8-10 u; 30/11 niets geplands tussen 02:55
 en 21:07). Een oplossing kan dus voor NL en BE tegelijk.
+**Besluit Peter (2 dec):** de centrale chat "AI werkplek bouwplan-nieuw"
+(local_3cf28b55-...) bouwt een externe wekker (voorkeur Railway) die op
+Amsterdamse tijden een workflow_dispatch stuurt, voor NL en BE. Voorstel
+met de 24 NL-tijden daarheen gestuurd; BE-chat ingelicht. Daarna stap 2
+voor NL (deze chat, alleen met Peters ja, gaat live): cron uit
+reprice.yml + `concurrency: {group: reprice, cancel-in-progress: false}`,
+pas nadat de wekker een paar dagen op tijd startte.
 
 Eerste voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
 het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
