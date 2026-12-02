@@ -121,6 +121,15 @@ wacht hij een tik. Geen issues in de repo; een fout = rode Railway-run,
 dus **de dagcontrole van deze chat moet nakijken of de wekkerruns er
 zijn** (workflow_dispatch op de 23 tijden, Amsterdamse tijd). Sleutel:
 Peters eigen fine-grained token, alleen Actions op beide repos.
+**LIVE sinds 2 dec 20:01.** Eerste NL-start 20:20:22 (run 46950648543,
+workflow_dispatch, geslaagd), door deze chat nagekeken. Het is een blijvende
+Railway-dienst met een eigen lus (tik :00/:05 + 20 s); Railway-cron werkte
+daar niet. Logregels in Railway: "[NL hh:mm] gestart: HTTP 204" /
+"al gestart om ..." / "er loopt nog een run" / "FOUT". Tijden staan in
+ai-commandocentrum/github-wekker/schema.json; wijzigen via de centrale
+chat. Sleutel geldig tot 1-12-2027 (vernieuwen staat op het bord).
+Bordtaak 7 dec: proef beoordelen (23 tijden op tijd? 409's door late
+cron-runs?) en dan stap 2 voorleggen aan Peter.
 
 Eerste voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
 het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
