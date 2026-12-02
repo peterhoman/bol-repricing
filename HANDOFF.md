@@ -111,6 +111,16 @@ met de 24 NL-tijden daarheen gestuurd; BE-chat ingelicht. Daarna stap 2
 voor NL (deze chat, alleen met Peters ja, gaat live): cron uit
 reprice.yml + `concurrency: {group: reprice, cancel-in-progress: false}`,
 pas nadat de wekker een paar dagen op tijd startte.
+Stand 2 dec avond (centrale chat): dienst `github-wekker` in Railway
+(project artistic-motivation), nog proefstand. NL: 23 tijden (13:35
+geschrapt, omdat de pc rond 13:38 na sync zelf een run start en sync
+13:30-13:39 naar GitHub schrijft). Werking: tik elke 5 min; per tijd een
+venster van 15 min; "klaar" = er is een workflow_dispatch-run met
+created_at >= de geplande tijd, dus nooit dubbel; loopt er een run, dan
+wacht hij een tik. Geen issues in de repo; een fout = rode Railway-run,
+dus **de dagcontrole van deze chat moet nakijken of de wekkerruns er
+zijn** (workflow_dispatch op de 23 tijden, Amsterdamse tijd). Sleutel:
+Peters eigen fine-grained token, alleen Actions op beide repos.
 
 Eerste voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
 het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
