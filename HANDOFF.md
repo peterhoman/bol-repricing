@@ -88,7 +88,21 @@ meer: de runs komen wel (24 per roosterdag), maar grotendeels 's nachts.
 Gemeten met de Actions-API (created_at = moment dat GitHub de run
 aanmaakt; started = created, dus geen wachtrij op een runner).
 
-Voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
+**Oorzaak (uitgezocht 2 dec):** ligt bij GitHub, niet bij ons. GitHubs
+eigen documentatie zegt dat geplande runs bij drukte vertraagd kunnen
+worden en dat ze bij genoeg drukte zelfs kunnen wegvallen. Er zijn veel
+meldingen van anderen met vertragingen van 4 tot 14 uur sinds aug/okt
+2026 (community-discussies #210111, #210888, #211421). Er is geen officiële
+storing gemeld. Bewijs dat het niet aan ons ligt: runs die met een
+startverzoek (workflow_dispatch) worden gestart, zoals die van de pc
+rond 10:00 en 13:38, beginnen binnen seconden. Alleen GitHubs eigen wekker
+loopt achter. De minuut verschuiven (we zitten al op :05/:35, niet op het
+hele uur) helpt volgens anderen niet. Gangbare oplossing: een externe
+wekker die het startverzoek stuurt.
+Peter (2 dec): "via mijn pc kan, maar dan moet die altijd aan staan".
+Dus liever een externe wekker; keuze voorgelegd.
+
+Eerste voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
 het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
 een dag met `--dryrun`. Werkt alleen als de pc aan staat. Gaat live
 (GitHub Actions), dus alleen na Peters ja.
