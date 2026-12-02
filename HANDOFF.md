@@ -101,6 +101,9 @@ hele uur) helpt volgens anderen niet. Gangbare oplossing: een externe
 wekker die het startverzoek stuurt.
 Peter (2 dec): "via mijn pc kan, maar dan moet die altijd aan staan".
 Dus liever een externe wekker; keuze voorgelegd.
+BE bevestigt (2 dec, 2208 geplande runs 1/9-2/12): precies dezelfde
+vertraging (sept ~4 u, eind nov 8-10 u; 30/11 niets geplands tussen 02:55
+en 21:07). Een oplossing kan dus voor NL en BE tegelijk.
 
 Eerste voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
 het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
