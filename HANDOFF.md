@@ -65,6 +65,43 @@ bedoeling, geen storing. Bij de sync van 13:30 is een verlies per artikel
 te herleiden: de tabel `EAN / nu / wordt / erbij / reden` staat in
 `logs/automation-2026-09.log` (lokaal), online alleen de tellers.
 
+## WO 2 DEC: GITHUB START DE CLOUD-RUNS NU BIJNA EEN DAG TE LAAT (aan Peter gemeld, wacht op ja)
+
+Peter vroeg 2 dec 18:30 of de runs goed gaan. Alle runs geslaagd, en de
+uploads van 30 nov, 1 en 2 dec zijn alle drie door de ochtendrun als
+"verse lijst" gebruikt. MAAR de vertraging van de geplande runs (zie
+"Over de cron: vertraging is normaal") is flink opgelopen:
+
+| periode | eerste geplande run (UTC), rooster begint 07:05 UTC | vertraging |
+|---|---|---|
+| sept | ~11:00 | ~5 uur |
+| eind okt | ~13:00-14:00 | ~6-7 uur |
+| 24-29 nov | ~16:00-17:30 | ~9-10 uur |
+| 30 nov | 20:05 | ~13 uur |
+| 1 dec -> draait 2 dec 04:12-16:15 | | ~21 uur |
+
+Gevolg: 30 nov tussen 03:00 en 21:00 Amsterdamse tijd en 1 dec van 10:30
+tot 2 dec 05:12 GEEN geplande cloud-run; alleen de twee door de pc
+gestarte runs (rond 10:00 en 13:38). Geen verkeerde prijzen, wel urenlang
+geen bijstelling overdag. De regel "kijk naar het dagtotaal" klopt niet
+meer: de runs komen wel (24 per roosterdag), maar grotendeels 's nachts.
+Gemeten met de Actions-API (created_at = moment dat GitHub de run
+aanmaakt; started = created, dus geen wachtrij op een runner).
+
+Voorstel aan Peter: `src/cron_vangnet.py` (ligt klaar, start een run als
+het >45 min stil is, alleen 08-22 uur) als taak in de taakplanner, eerst
+een dag met `--dryrun`. Werkt alleen als de pc aan staat. Gaat live
+(GitHub Actions), dus alleen na Peters ja.
+
+Kleinigheden gezien op 2 dec, niets aan gedaan:
+- Upload 2 dec heeft een ander formaat: alleen `productinformatie;EAN`
+  (naam + EAN, 146 artikelen) i.p.v. de volledige bol-export. Alle 146
+  zijn NL-artikelen (in master_tracked); de ochtendrun las hem goed.
+- Sinds 26 nov staat er een los bestand `bol.com_productinformatie.csv`
+  (met punt, 143 artikelen) in de repo. Wordt door niets gelezen
+  (scripts lezen `bolcom_productinformatie.csv`). Niet weggehaald zonder
+  Peters ja.
+
 ## ZA 19 SEPT: "78 nieuwe winnaars" = het BE-bestand belandde in de NL-opslag
 
 Peter uploadde za 19 sept twee keer: 10:36 (151 artikelen, 10 bevroren EAN's
