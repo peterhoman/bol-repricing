@@ -99,8 +99,11 @@ Kleinigheden gezien op 2 dec, niets aan gedaan:
   zijn NL-artikelen (in master_tracked); de ochtendrun las hem goed.
 - Sinds 26 nov staat er een los bestand `bol.com_productinformatie.csv`
   (met punt, 143 artikelen) in de repo. Wordt door niets gelezen
-  (scripts lezen `bolcom_productinformatie.csv`). Niet weggehaald zonder
-  Peters ja.
+  (scripts lezen `bolcom_productinformatie.csv`). Op 2 dec na Peters ja
+  ("mag je weg doen") verwijderd; nagekeken: 404 op GitHub, de echte
+  `bolcom_productinformatie.csv` staat er nog.
+- Bevinding op 2 dec ook aan de BE-chat gestuurd (local_0f54a618-...,
+  "Bol.com prijzen verlagen Dreamhouse-nieuw"): alleen nakijken, niets veranderen.
 
 ## ZA 19 SEPT: "78 nieuwe winnaars" = het BE-bestand belandde in de NL-opslag
 
