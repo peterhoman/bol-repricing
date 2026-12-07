@@ -104,6 +104,15 @@ dan moet de logregel "[XML] B-Living onbereikbaar: opgebouwd uit vorige
 repricing_current.xml" verschijnen en de run slagen. Instructie voor BE:
 `instructie-BE-xml-zonder-tweede-download.md`.
 
+**7 dec 20:20: "Run failed at startup" (mail aan Peter).** Run 47900098028,
+`startup_failure`, 0 jobs. Oorzaak: storing bij GitHub, "Disruption with
+GitHub Actions" van 19:29 tot 20:09 UTC (githubstatus, stspg.io/cnznxb68y8n8).
+Niets aan onze kant: dezelfde workflow (zelfde commit) liep om 20:50 en
+21:20 gewoon. Verder liepen vandaag alle 23 wekkertijden op tijd. Aan de
+centrale chat voorgesteld: een `startup_failure` niet als "klaar" tellen,
+zodat de wekker binnen zijn venster van 15 min opnieuw probeert (eerst
+Peters ja).
+
 ## WO 2 DEC: GITHUB START DE CLOUD-RUNS NU BIJNA EEN DAG TE LAAT (aan Peter gemeld, wacht op ja)
 
 Peter vroeg 2 dec 18:30 of de runs goed gaan. Alle runs geslaagd, en de
