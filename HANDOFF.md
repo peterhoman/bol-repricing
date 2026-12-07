@@ -65,6 +65,45 @@ bedoeling, geen storing. Bij de sync van 13:30 is een verlies per artikel
 te herleiden: de tabel `EAN / nu / wordt / erbij / reden` staat in
 `logs/automation-2026-09.log` (lokaal), online alleen de tellers.
 
+## MA 7 DEC: OUDE GITHUB-CRON ERUIT + XML ZONDER TWEEDE FEED-DOWNLOAD
+
+**Cron eruit (Peter: "ja haal oude schema er maar uit").** Proef wekker 3-6
+dec: alle 23 tijden elke dag op tijd (meestal <20 s, 1x +5 min omdat er een
+late cron-run liep), niets gemist. Twee mislukte runs op 6 dec (21:20 en
+21:53) waren late CRON-runs met GitHub "Error 502 Server Error" bij het
+opslaan van de XML, dus een hik bij GitHub. Commit a74a7fc8 (gepusht direct
+na de geslaagde 12:05-run): het hele `schedule:`-blok weg,
+`workflow_dispatch` blijft, plus `concurrency: {group: reprice,
+cancel-in-progress: false}`. Runs komen nu ALLEEN van de Railway-wekker en
+van de pc (~10:02 na optimize, ~13:38 na sync). Valt de wekker uit, dan is
+er geen reserve: de dagcontrole moet de wekkerruns nakijken. Zomertijd 28
+maart: voor NL hoeft er niets meer (de wekker volgt de Amsterdamse tijd).
+De bordtaak "cloud-tijden naar zomertijd (NL en BE)" vervalt dus. BE deed
+hetzelfde op 7 dec 11:45 (commit 501c1f48, eigen ja van Peter).
+
+**XML zonder tweede download (Peter: "ja bouw en test het maar").** Op 7 dec
+11:35 was B-Living vanaf GitHub onbereikbaar (connect timeout). De feed viel
+na 7 pogingen (~15 min) netjes terug op de bewaarde kopie, maar
+`generate_reprice_xml` downloadde de feed NOG een keer, zonder retry en
+zonder terugval, en de run mislukte (mail). BE idem. Geen verkeerde
+prijzen. Gebouwd (commit 8681915a):
+- de feed-inhoud van deze run wordt bewaard (`self.bliving_feed_bytes`) en
+  hergebruikt, dus 1 download per run in plaats van 2;
+- draait de run op de bewaarde kopie, dan is de vorige
+  `repricing_current.xml` (Contents-API, vers) de basis. Elke niet-aangepaste
+  EAN krijgt de ORIGINELE klantprijs uit de kopie, anders blijft een oude
+  verlaging hangen. Producten zonder EAN (~30) worden overgeslagen, anders
+  kregen ze allemaal dezelfde prijs (gevonden met de byte-test);
+- `match_competitor_prices` (ochtendrun) en `run_repricing_loop` uploaden
+  alleen nog als de XML echt gemaakt is. Daarvoor zou bij een mislukking het
+  OUDE bestand uit `output/` online gezet zijn (prijzen terug in de tijd).
+Test (scratchpad xmlfix/test_xml.py): 14/14 goed. Met echte gegevens is de
+noodversie byte-voor-byte gelijk aan de normale versie (5211 artikelen, 339
+aangepast). Echte proef op een storing: pas als B-Living weer eens plat ligt;
+dan moet de logregel "[XML] B-Living onbereikbaar: opgebouwd uit vorige
+repricing_current.xml" verschijnen en de run slagen. Instructie voor BE:
+`instructie-BE-xml-zonder-tweede-download.md`.
+
 ## WO 2 DEC: GITHUB START DE CLOUD-RUNS NU BIJNA EEN DAG TE LAAT (aan Peter gemeld, wacht op ja)
 
 Peter vroeg 2 dec 18:30 of de runs goed gaan. Alle runs geslaagd, en de
