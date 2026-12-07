@@ -28,6 +28,7 @@ class RepricingEngine:
         self.price_history = {}
         self.bliving_klantprijzen = {}
         self.bliving_titels = {}
+        self.bliving_feed_bytes = None   # ruwe feed van deze run (zie generate_reprice_xml)
         self.load_products()
         self.load_bliving_feed()
 
@@ -171,6 +172,7 @@ class RepricingEngine:
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
+            self.bliving_feed_bytes = response.content
 
             for product in root.findall('product'):
                 try:
@@ -447,11 +449,45 @@ class RepricingEngine:
         """
         print(f"\n[XML] Generating repricing XML...")
 
+        # 7 dec 2026 (Peter: "ja bouw en test het maar"): hier werd de
+        # B-Living-feed een TWEEDE keer gedownload, zonder retry en zonder
+        # terugval. Op 7 dec 11:35 was B-Living vanaf GitHub onbereikbaar: de
+        # eerste download viel netjes terug op de bewaarde kopie, maar deze
+        # tweede liep vast, dus geen XML (run mislukt). Nu:
+        #  - feed van deze run gelukt -> precies die inhoud gebruiken (scheelt
+        #    ook een download van enkele MB per run);
+        #  - draaien we op de bewaarde kopie -> de vorige repricing_current.xml
+        #    van GitHub als basis (alle productvelden), en elke klantprijs
+        #    opnieuw zetten: aangepast artikel -> adjustments, anders de
+        #    ORIGINELE klantprijs uit de bewaarde kopie (niet de oude aangepaste
+        #    waarde uit de vorige XML, anders blijft een verlaging hangen).
         try:
-            # Download original B-Living feed
-            feed_url = "https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml"
-            response = requests.get(feed_url, timeout=30)
-            root = ET.fromstring(response.content)
+            if self.bliving_feed_bytes:
+                root = ET.fromstring(self.bliving_feed_bytes)
+            else:
+                basis = self._read_previous_xml()
+                if basis is None:
+                    print("   Error: geen feed van deze run en vorige repricing_current.xml niet te lezen - geen XML")
+                    return False
+                root = ET.fromstring(basis)
+                hersteld = onbekend = 0
+                for product in root.findall('product'):
+                    ean = product.findtext('ean', '').strip()
+                    # Zonder EAN (B-Living heeft er ~30, niet op bol) of
+                    # aangepast: overslaan. De bewaarde kopie is per EAN, dus
+                    # alle EAN-loze producten zouden anders dezelfde prijs krijgen.
+                    if not ean or ean in adjustments:
+                        continue
+                    elem = product.find('klantprijs')
+                    if elem is None:
+                        continue
+                    if ean in self.bliving_klantprijzen:
+                        elem.text = f"{self.bliving_klantprijzen[ean]:.2f}"
+                        hersteld += 1
+                    else:
+                        onbekend += 1
+                print(f"   [XML] B-Living onbereikbaar: opgebouwd uit vorige repricing_current.xml + bewaarde "
+                      f"klantprijzen ({hersteld} teruggezet naar origineel, {onbekend} niet in de bewaarde kopie)")
 
             # Modify klantprijs for adjusted articles
             for product in root.findall('product'):
@@ -475,6 +511,26 @@ class RepricingEngine:
             import traceback
             traceback.print_exc()
             return False
+
+    def _read_previous_xml(self):
+        """Huidige repricing_current.xml van GitHub (Contents-API, vers), of None."""
+        repo = os.getenv("GITHUB_REPO")
+        if not repo:
+            return None
+        url = f"https://api.github.com/repos/{repo}/contents/repricing_current.xml"
+        try:
+            headers = dict(self._fresh_headers(url))
+            token = os.getenv("GITHUB_TOKEN")
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            r = requests.get(url, headers=headers, timeout=60)
+            if r.status_code != 200 or not r.content:
+                print(f"   [XML] vorige repricing_current.xml niet te lezen (HTTP {r.status_code})")
+                return None
+            return r.content
+        except Exception as e:
+            print(f"   [XML] vorige repricing_current.xml niet te lezen ({e})")
+            return None
 
     def upload_to_github(self, file_path: str, github_filename: str = "repricing_current.xml") -> bool:
         """
@@ -1341,8 +1397,13 @@ class RepricingEngine:
         output_dir = Path(__file__).resolve().parent.parent / "output"
         output_dir.mkdir(exist_ok=True)
         xml_path = str(output_dir / "repricing_current.xml")
-        self.generate_reprice_xml(xml_path, adjustments)
-        self.upload_to_github(xml_path, "repricing_current.xml")
+        # Alleen uploaden als de XML echt gemaakt is: anders zou het OUDE
+        # bestand in output/ (van een eerdere run) online gezet worden en
+        # prijzen terugdraaien (gevonden 7 dec 2026).
+        if self.generate_reprice_xml(xml_path, adjustments):
+            self.upload_to_github(xml_path, "repricing_current.xml")
+        else:
+            print("   [XML] niet gemaakt - NIET geupload; Channable houdt de vorige prijzen")
 
         # Split deliberately: a floor lift with no new winners must still be
         # saved, but only actual winners get removed from the CSV.
@@ -1465,10 +1526,10 @@ class RepricingEngine:
                 # Create output dir if needed
                 Path("C:\\Users\\Avantius\\Documents\\bol-repricing\\output").mkdir(exist_ok=True)
 
-                self.generate_reprice_xml(xml_path, adjustments)
-
                 # Auto-upload to GitHub (always same filename, Channable URL never changes)
-                self.upload_to_github(xml_path, "repricing_current.xml")
+                # Alleen als de XML echt gemaakt is (zie match_competitor_prices).
+                if self.generate_reprice_xml(xml_path, adjustments):
+                    self.upload_to_github(xml_path, "repricing_current.xml")
 
                 print(f"\n✓ XML ready: repricing_current.xml (iteration {iteration})")
                 print(f"✓ Uploaded to GitHub as repricing_current.xml")
