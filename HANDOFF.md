@@ -65,6 +65,26 @@ bedoeling, geen storing. Bij de sync van 13:30 is een verlies per artikel
 te herleiden: de tabel `EAN / nu / wordt / erbij / reden` staat in
 `logs/automation-2026-09.log` (lokaal), online alleen de tellers.
 
+## WO 9 DEC: B-LIVING KRIJGT PER 4 JAN 2027 EEN NIEUW FEED-ADRES (nog niets gedaan)
+
+B-Living gaat samen met een ander bedrijf en krijgt een nieuwe website. Bas
+belde Peter op 9 dec: de feed blijft inhoudelijk hetzelfde, alleen het adres
+verandert. Het nieuwe adres krijgen we eerder, maar het werkt pas vanaf 4 jan
+'s ochtends. De centrale chat maakt een stappenplan voor alle chats. Deze
+chat heeft alleen gekeken en geadviseerd:
+- Het adres staat op één plek: hard in `src/phase2_repricing.py`
+  (`load_bliving_feed`). `CHANNABLE_FEED_URL` in .env is een ongebruikt
+  overblijfsel met hetzelfde oude adres. Er is geen secret en niets op Railway.
+- **Gevonden risico:** ontbreekt het veld `<klantprijs>`, dan rekent de code
+  met 0 (`findtext('klantprijs', '0')`), dus bodem ~€11,80 voor alles. Er is
+  geen controle op hoe redelijk de feed is. Een feed zonder producten
+  overschrijft na 6 uur de bewaarde kopie met een lege kopie.
+- Advies (wacht op Peter): (a) controle op de feed (ontbrekend = overslaan;
+  <80% van het aantal in de kopie of >10% van de prijzen >50% anders ->
+  bewaarde kopie; nooit een lege kopie opslaan); (b) eerst het nieuwe adres
+  met 1 snelle poging, dan het oude, en het oude een week na 4 jan weghalen;
+  (c) adressen in .env plus GitHub-secret, niet in de openbare code.
+
 ## MA 7 DEC: OUDE GITHUB-CRON ERUIT + XML ZONDER TWEEDE FEED-DOWNLOAD
 
 **Cron eruit (Peter: "ja haal oude schema er maar uit").** Proef wekker 3-6
