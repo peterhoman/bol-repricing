@@ -1,18 +1,5 @@
 [
   {
-    "task": "probe_start",
-    "started": "2026-11-25T10:00:01",
-    "duration_s": 150,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[OPTIMIZE] 197 bevroren artikel(en) nakijken op echte concurrentprijzen...",
-      "[OPTIMIZE] verhoogd: 1 (vlak-onder-verkoper 0, trager 0, geen concurrent 1) | met rust gelaten: 94 | overgeslagen: 93 = nooit-verkoper 30 + even snel 47 + sneller 14 + onleesbaar 1 + cooldown 0 + geen conc. wacht 1 + geen conc. geblokkeerd 0 | mislukt: 9",
-      "[OPTIMIZE] opbrengst: EUR 0.50 per verkoopcyclus",
-      "[DONE] frozen.json bijgewerkt en feed getriggerd"
-    ]
-  },
-  {
     "task": "probe_check",
     "started": "2026-11-25T11:30:02",
     "duration_s": 1,
@@ -747,6 +734,19 @@
       "[MATCH] Hit minimum price floor: 112",
       "[MATCH] Check failed: 22",
       "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
+    ]
+  },
+  {
+    "task": "probe_start",
+    "started": "2026-12-10T10:00:02",
+    "duration_s": 165,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[OPTIMIZE] 200 bevroren artikel(en) nakijken op echte concurrentprijzen...",
+      "[OPTIMIZE] verhoogd: 2 (vlak-onder-verkoper 1, trager 0, geen concurrent 1) | met rust gelaten: 109 | overgeslagen: 84 = nooit-verkoper 22 + even snel 36 + sneller 15 + onleesbaar 2 + cooldown 3 + geen conc. wacht 5 + geen conc. geblokkeerd 1 | mislukt: 5",
+      "[OPTIMIZE] opbrengst: EUR 7.17 per verkoopcyclus",
+      "[DONE] frozen.json bijgewerkt en feed getriggerd"
     ]
   }
 ]
