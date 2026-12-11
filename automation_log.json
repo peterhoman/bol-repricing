@@ -1,15 +1,5 @@
 [
   {
-    "task": "probe_check",
-    "started": "2026-11-26T11:30:02",
-    "duration_s": 1,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] No probes currently in progress"
-    ]
-  },
-  {
     "task": "sync",
     "started": "2026-11-26T13:30:02",
     "duration_s": 549,
@@ -748,6 +738,16 @@
       "[OPTIMIZE] verhoogd: 4 (vlak-onder-verkoper 0, trager 0, geen concurrent 4) | met rust gelaten: 106 | overgeslagen: 83 = nooit-verkoper 21 + even snel 36 + sneller 15 + onleesbaar 2 + cooldown 3 + geen conc. wacht 5 + geen conc. geblokkeerd 1 | mislukt: 7",
       "[OPTIMIZE] opbrengst: EUR 13.01 per verkoopcyclus",
       "[DONE] frozen.json bijgewerkt en feed getriggerd"
+    ]
+  },
+  {
+    "task": "probe_check",
+    "started": "2026-12-11T11:30:01",
+    "duration_s": 1,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] No probes currently in progress"
     ]
   }
 ]
