@@ -1,16 +1,5 @@
 [
   {
-    "task": "sync",
-    "started": "2026-11-27T13:30:02",
-    "duration_s": 520,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] Frozen total now: 225 (+2 new, -2 unfrozen)",
-      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
-    ]
-  },
-  {
     "task": "morning",
     "started": "2026-11-28T09:45:01",
     "duration_s": 240,
@@ -750,6 +739,19 @@
     "result": "ok",
     "summary": [
       "[DONE] No probes currently in progress"
+    ]
+  },
+  {
+    "task": "sync",
+    "started": "2026-12-12T13:30:01",
+    "duration_s": 520,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[WARN] No EAN column found in CSV header - not removing anything",
+      "[WARN] No EAN column in CSV header - not re-adding anything",
+      "[DONE] Frozen total now: 222 (+9 new, -7 unfrozen)",
+      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
     ]
   }
 ]
