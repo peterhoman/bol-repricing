@@ -149,6 +149,15 @@ x1,21) gewoon door de controle. Gemeten over 160 bewaarde kopieën (21 okt t/m
 x1,21 afgekeurd, overal +5% goedgekeurd, echte feed goedgekeurd. (Waar
 hierboven "meer dan 50%" staat, is het nu 15%.)
 
+**Feed-adres naar een geheim: LIVE sinds 14 dec ~18:20 (commit 4b706115).**
+Peter maakte het GitHub-secret `BLIVING_FEED_URL` aan (14 dec ~18:15). Run
+van 18:35 (49349538833) geslaagd: "Loaded 5284 klantprijzen", het adres staat
+0 keer in het log, de env-regel toont `BLIVING_FEED_URL: ***`.
+OP 4 JAN: nieuw adres van Bas -> Peter past het secret aan (Settings >
+Secrets and variables > Actions > potloodje bij BLIVING_FEED_URL), ik pas
+.env op de pc aan, en kijk de eerste run na. Geen codewijziging nodig. Het
+nieuwe adres nooit in een openbaar bestand, issue of commit zetten.
+
 **Feed-adres naar een geheim (centrale chat, Peter: "Ja, toch bouwen" = ook
 live).** Gebouwd en getest in scratchpad geheim2/, NOG NIET LIVE: wacht tot
 Peter het GitHub-secret `BLIVING_FEED_URL` heeft aangemaakt. Op de pc staat
