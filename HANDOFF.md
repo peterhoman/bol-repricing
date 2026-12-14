@@ -85,6 +85,35 @@ chat heeft alleen gekeken en geadviseerd:
   met 1 snelle poging, dan het oude, en het oude een week na 4 jan weghalen;
   (c) adressen in .env plus GitHub-secret, niet in de openbare code.
 
+Aanvulling van Peter in deze chat: B-Living stapt op 4 jan rond 11:00 over,
+en het oude adres werkt dan METEEN niet meer. Er komt geen testversie; Peter
+krijgt het nieuwe adres zodra het bekend is. Gevolg: de ochtendrun van 08:15
+gebruikt nog het oude adres. Vanaf ~11:00 draait alles op de bewaarde kopie
+(72 uur bruikbaar), dus het nieuwe adres moet er binnen 3 dagen in. Advies
+(b) "oud en nieuw allebei proberen" heeft dan weinig zin. Beter: het nieuwe
+adres pas vanaf 4 jan gebruiken. De Channable-import (NL-project 374646)
+leest raw.githubusercontent.com/.../repricing_current.xml en hoeft NIET te
+veranderen. Peters idee om het Channable-project rond 10:00 uit te zetten:
+afgeraden (onbekend wat bol dan doet, geen voorraadupdates, risico dat het
+vergeten wordt; de bewaarde kopie dekt het al).
+
+**Antwoorden van Bas (via de centrale chat, 14 dec):**
+1. De veldnamen blijven gelijk: product, sku, ean, titel, merk, klantprijs,
+   voorraad, category_path.
+2. De klantprijs blijft de inkoopprijs zonder btw, met een punt (12.50).
+3. EAN's en SKU's blijven gelijk. 4. Merknamen blijven gelijk.
+5. De foto-adressen veranderen: het domein wordt www.duifliving.com.
+6. De feed wordt even vaak ververst als nu.
+Foto-domein nagekeken (alleen gelezen): raakt de code niet. "b-living.eu"
+staat alleen in het feed-adres. Foto's, merk en category_path gaan
+ongewijzigd van de feed naar repricing_current.xml, en de code filtert of
+controleert daar niets op. Zolang er op de bewaarde kopie wordt gedraaid
+(vanaf ~11:00 tot het nieuwe adres erin staat), bevat het bestand voor
+Channable nog de OUDE foto-adressen. Na de eerste run met de nieuwe feed
+komen de nieuwe vanzelf mee.
+De controle op een vreemd uitziende feed (advies a) blijft verstandig,
+ondanks Bas' toezegging: kost weinig en vangt het "klantprijs = 0"-risico af.
+
 ## MA 7 DEC: OUDE GITHUB-CRON ERUIT + XML ZONDER TWEEDE FEED-DOWNLOAD
 
 **Cron eruit (Peter: "ja haal oude schema er maar uit").** Proef wekker 3-6
