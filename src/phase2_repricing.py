@@ -235,7 +235,11 @@ class RepricingEngine:
     FEED_MIN_ARTIKELEN = 1000          # absolute ondergrens (nu ~5200)
     FEED_MIN_DEEL_VAN_KOPIE = 0.80     # minstens 80% van het aantal in de kopie
     FEED_MAX_OVERGESLAGEN = 0.10       # hooguit 10% producten zonder EAN/prijs (nu ~0,6%)
-    FEED_GROTE_SPRONG = 0.50           # een prijs die >50% afwijkt van de kopie ...
+    # 15% i.p.v. 50% (14 dec, tip van de BE-chat): zo valt ook een feed MET
+    # btw (alles x1,21) af. Gemeten: in 160 bewaarde kopieen van 21 okt t/m
+    # 14 dec is GEEN ENKELE klantprijs veranderd, dus een strakke grens geeft
+    # geen vals alarm.
+    FEED_GROTE_SPRONG = 0.15           # een prijs die >15% afwijkt van de kopie ...
     FEED_MAX_DEEL_SPRONGEN = 0.10      # ... mag bij hooguit 10% van de artikelen
 
     def _controleer_feed(self, prijzen, totaal, overgeslagen, kopie):
