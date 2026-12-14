@@ -149,6 +149,20 @@ x1,21) gewoon door de controle. Gemeten over 160 bewaarde kopieën (21 okt t/m
 x1,21 afgekeurd, overal +5% goedgekeurd, echte feed goedgekeurd. (Waar
 hierboven "meer dan 50%" staat, is het nu 15%.)
 
+**Feed-alarm: LIVE sinds 14 dec 20:41 (commit e029e44b, Peter: "ja bouw en test").**
+Vraag van Peter via de centrale chat: hoe merkt iemand een afgekeurde feed?
+Antwoord was: niet (run groen, 72 uur stil, voorraad staat stil). Nu: bij
+afkeuring door de controle, ontbrekend adres, HTTP 404/410 of geen XML zet de
+engine `feed_alarm`; github_action_reprice.py uploadt eerst gewoon XML en
+state.json en stopt dan met exit 1 en "[FEED-ALARM] ..." -> GitHub-mail "Run
+failed", elk halfuur zolang het duurt. Time-out en 5xx geven GEEN alarm
+(gebeurt vaak, lost zichzelf op). 404/410/geen XML zijn erbij genomen omdat
+dat het 4-jan-geval is (oud adres stopt); aan Peter gemeld, hij mag ze er nog
+uit laten halen. Test 16/16 (scratch alarm/test_alarm.py), eerdere tests
+opnieuw goed. Run van 20:50 (49377383663) op de nieuwe code: groen, [DONE].
+Gevolg op 4 jan: zodra het oude adres stopt komen er mails tot het secret is
+aangepast. Dat is de bedoeling.
+
 **Feed-adres naar een geheim: LIVE sinds 14 dec ~18:20 (commit 4b706115).**
 Peter maakte het GitHub-secret `BLIVING_FEED_URL` aan (14 dec ~18:15). Run
 van 18:35 (49349538833) geslaagd: "Loaded 5284 klantprijzen", het adres staat
