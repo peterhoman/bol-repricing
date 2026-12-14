@@ -114,6 +114,49 @@ komen de nieuwe vanzelf mee.
 De controle op een vreemd uitziende feed (advies a) blijft verstandig,
 ondanks Bas' toezegging: kost weinig en vangt het "klantprijs = 0"-risico af.
 
+**14 dec: controle op de feed GEBOUWD (Peter: "ja bouw de controle maar").**
+In `load_bliving_feed`: een product zonder EAN of bruikbare klantprijs wordt
+overgeslagen (nooit meer 0). Daarna toetst `_controleer_feed` de hele feed.
+Afgekeurd bij: geen `<product>`, >10% overgeslagen, <1000 artikelen, of
+(t.o.v. de bewaarde kopie) <80% van het aantal of van de EAN's, of >10% van
+de prijzen meer dan 50% anders. Afgekeurd = logregel `[FEED-CONTROLE] ...`,
+de bewaarde kopie wordt gebruikt en de vreemde feed NIET als kopie
+opgeslagen. Grenzen zijn klasse-attributen `FEED_*`. Bij een afgekeurde feed
+komt er GEEN mislukte run en dus geen mail: let in de dagcontrole op
+`[FEED-CONTROLE]`. Die regel staat nu ook in automation_log.json (prefix
+toegevoegd in scheduled_run.py). Na 72 uur op de kopie stopt alles.
+Test: 13 nagemaakte gevallen plus de echte feed (5284 artikelen, gelijk aan
+de oude inleesmanier behalve de lege-EAN-sleutel). De XML-test van 7 dec is
+opnieuw 14/14. Scripts in scratchpad feedcheck/. Instructie voor BE:
+`instructie-BE-feedcontrole.md`.
+**Als B-Living ooit écht zijn prijzen flink verandert** (>10% van de
+artikelen >50%), keurt de controle dat af. Dan moet iemand de nieuwe prijzen
+nakijken en voor één run `FEED_MAX_DEEL_SPRONGEN` ophogen (of de kopie laten
+vervangen), anders stopt alles na 72 uur.
+Live nagekeken op 14 dec: commit be139f81. Om 12:05 was B-Living vanaf GitHub
+een kwartier onbereikbaar: de bewaarde kopie werd gebruikt en de XML via de
+terugval van 7 dec opgebouwd ("4872 teruggezet naar origineel"), run
+geslaagd. Dat was de eerste echte proef van de fix van 7 dec. Om 12:35 ging
+de echte feed door de controle: "Loaded 5284 klantprijzen (31 van 5315
+producten zonder EAN of prijs overgeslagen)", run geslaagd.
+B-Living lijkt vanaf GitHub rond het middaguur vaker even onbereikbaar (7 dec
+11:35, 14 dec 12:05). Vanaf de pc was hij beide keren gewoon bereikbaar.
+
+**Feed-adres naar een geheim (centrale chat, Peter: "Ja, toch bouwen" = ook
+live).** Gebouwd en getest in scratchpad geheim2/, NOG NIET LIVE: wacht tot
+Peter het GitHub-secret `BLIVING_FEED_URL` heeft aangemaakt. Op de pc staat
+`BLIVING_FEED_URL` al in .env (14 dec, gelijk aan het huidige adres). De
+patch: `feed_url = os.getenv("BLIVING_FEED_URL")` (ontbreekt hij, dan de
+bewaarde kopie plus een melding); `_verberg()` haalt het adres en het pad uit
+foutmeldingen, want Actions-logs van een openbare repo zijn openbaar en
+GitHub maskeert alleen het volledige geheim; de workflow krijgt
+`BLIVING_FEED_URL: ${{ secrets.BLIVING_FEED_URL }}`. Test 5/5 goed, plus de
+controle-test (15/15) en de XML-test (14/14) opnieuw. Volgorde: eerst het
+secret (Peter), dan pushen, dan een run nakijken. Op 4 jan: alleen het secret
+en .env bijwerken. Het oude adres blijft in de git-geschiedenis staan (niet
+te wissen), maar werkt na 4 jan niet meer. `CHANNABLE_FEED_URL` in .env is
+een ongebruikt overblijfsel.
+
 ## MA 7 DEC: OUDE GITHUB-CRON ERUIT + XML ZONDER TWEEDE FEED-DOWNLOAD
 
 **Cron eruit (Peter: "ja haal oude schema er maar uit").** Proef wekker 3-6
