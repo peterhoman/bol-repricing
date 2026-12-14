@@ -142,6 +142,13 @@ producten zonder EAN of prijs overgeslagen)", run geslaagd.
 B-Living lijkt vanaf GitHub rond het middaguur vaker even onbereikbaar (7 dec
 11:35, 14 dec 12:05). Vanaf de pc was hij beide keren gewoon bereikbaar.
 
+**Grens aangescherpt (14 dec 12:38, commit c688532a, tip van BE):**
+`FEED_GROTE_SPRONG` van 0.50 naar 0.15. Met 50% kwam een feed MET btw (alles
+x1,21) gewoon door de controle. Gemeten over 160 bewaarde kopieën (21 okt t/m
+14 dec): geen enkele klantprijs veranderd, dus geen vals alarm. Getest:
+x1,21 afgekeurd, overal +5% goedgekeurd, echte feed goedgekeurd. (Waar
+hierboven "meer dan 50%" staat, is het nu 15%.)
+
 **Feed-adres naar een geheim (centrale chat, Peter: "Ja, toch bouwen" = ook
 live).** Gebouwd en getest in scratchpad geheim2/, NOG NIET LIVE: wacht tot
 Peter het GitHub-secret `BLIVING_FEED_URL` heeft aangemaakt. Op de pc staat
