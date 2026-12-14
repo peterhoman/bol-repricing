@@ -99,7 +99,7 @@ class RepricingEngine:
                 reden = f"HTTP {response.status_code}"
             except requests.exceptions.RequestException as e:
                 last_exception = e
-                reden = str(e)
+                reden = self._verberg(str(e))
             if attempt < retries:
                 print(f"   Attempt {attempt}/{retries} failed ({reden}), retrying in {wait}s...")
                 time.sleep(wait)
@@ -163,7 +163,15 @@ class RepricingEngine:
         """Download B-Living XML feed and extract klantprijzen + titles."""
         print(f"\n[FEED] Downloading B-Living feed...")
 
-        feed_url = "https://www.b-living.eu/feeds/product-feed-15003253-bbed70ea1f95308232732fe3b662e36f2fab51359cce3fc9ff7e33cac2ef9b07.xml"
+        # Het feed-adres staat NIET in de code (14 dec 2026, Peter: "Ja, toch
+        # bouwen"). De repo is openbaar en wie het adres heeft, kan B-Livings
+        # feed met al onze inkoopprijzen downloaden. Het staat in .env op de
+        # pc en als GitHub-secret BLIVING_FEED_URL in de cloud. Op 4 jan 2027
+        # krijgt B-Living een nieuw adres: dan alleen die twee bijwerken.
+        feed_url = os.getenv("BLIVING_FEED_URL", "").strip()
+        if not feed_url:
+            print("   [FEED] BLIVING_FEED_URL ontbreekt (.env op de pc / GitHub-secret in de cloud)")
+            return self._load_bliving_cache("feed-adres ontbreekt")
 
         try:
             response = self._get_with_retries(feed_url)
@@ -211,8 +219,8 @@ class RepricingEngine:
             self._save_bliving_cache(kopie)
             return True
         except Exception as e:
-            print(f"   Error: {e}")
-            return self._load_bliving_cache(str(e))
+            print(f"   Error: {self._verberg(str(e))}")
+            return self._load_bliving_cache(self._verberg(str(e)))
 
     # --- Bewaarde feed als terugval (21 okt 2026, Peter: "ja bouw maar") ---
     # Op 21 okt ging B-Living (en half Nederland) offline om een PHP-lek; elke
@@ -225,6 +233,18 @@ class RepricingEngine:
     # zoals voorheen (geen kostbasis = geen prijzen publiceren). De logregel
     # "[FEED] B-Living onbereikbaar - bewaarde feed van ... gebruikt" maakt
     # het zichtbaar in automation_log.json en het Actions-log.
+    @staticmethod
+    def _verberg(tekst):
+        """Haal het feed-adres (en het pad/de query ervan) uit een melding."""
+        url = os.getenv("BLIVING_FEED_URL", "").strip()
+        if url:
+            tekst = tekst.replace(url, "[feed-adres]")
+            rest = url.split("://", 1)[-1]
+            pad = rest[rest.find("/"):] if "/" in rest else ""
+            if len(pad) > 8:
+                tekst = tekst.replace(pad, "[feed-adres]")
+        return re.sub(r"/feeds/[^\s'\")]+", "[feed-adres]", tekst)
+
     BLIVING_CACHE_FILE = "bliving_cache.json"
     CACHE_MAX_UREN = 72
     CACHE_MIN_UREN = 6
