@@ -29,6 +29,15 @@ class RepricingEngine:
         self.bliving_klantprijzen = {}
         self.bliving_titels = {}
         self.bliving_feed_bytes = None   # ruwe feed van deze run (zie generate_reprice_xml)
+        # feed_alarm (14 dec 2026, Peter: "ja bouw en test"): reden als de feed
+        # zo fout is dat er iemand naar moet kijken (afgekeurd door de
+        # controle, adres ontbreekt, adres bestaat niet meer, geen XML). De
+        # run rekent dan door met de bewaarde kopie, maar github_action_reprice
+        # maakt hem NA de upload bewust rood, zodat GitHub Peter mailt. Zonder
+        # dit bleef het 72 uur stil terwijl de voorraad stilstond. Een
+        # kwartiertje onbereikbaar (time-out, 5xx) geeft GEEN alarm: dat lost
+        # zichzelf op en gebeurt vanaf GitHub geregeld.
+        self.feed_alarm = None
         self.load_products()
         self.load_bliving_feed()
 
@@ -171,12 +180,16 @@ class RepricingEngine:
         feed_url = os.getenv("BLIVING_FEED_URL", "").strip()
         if not feed_url:
             print("   [FEED] BLIVING_FEED_URL ontbreekt (.env op de pc / GitHub-secret in de cloud)")
+            self.feed_alarm = "feed-adres ontbreekt (BLIVING_FEED_URL)"
             return self._load_bliving_cache("feed-adres ontbreekt")
 
         try:
             response = self._get_with_retries(feed_url)
             if response.status_code != 200:
                 print(f"   Error: {response.status_code}")
+                if response.status_code in (404, 410):
+                    self.feed_alarm = (f"feed-adres geeft HTTP {response.status_code}: "
+                                       f"bestaat niet (meer), adres verlopen of verkeerd?")
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
@@ -209,6 +222,7 @@ class RepricingEngine:
             fout = self._controleer_feed(prijzen, totaal, overgeslagen, kopie)
             if fout:
                 print(f"   [FEED-CONTROLE] feed van B-Living klopt niet: {fout}")
+                self.feed_alarm = f"feed afgekeurd door de controle: {fout}"
                 return self._load_bliving_cache(f"feed klopt niet: {fout}", kopie)
 
             self.bliving_klantprijzen = prijzen
@@ -218,6 +232,11 @@ class RepricingEngine:
                   f" ({overgeslagen} van {totaal} producten zonder EAN of prijs overgeslagen)")
             self._save_bliving_cache(kopie)
             return True
+        except ET.ParseError as e:
+            # Antwoord is geen leesbare XML (bv. een webpagina i.p.v. de feed)
+            print(f"   [FEED-CONTROLE] feed van B-Living is geen leesbare XML: {self._verberg(str(e))}")
+            self.feed_alarm = "feed is geen leesbare XML"
+            return self._load_bliving_cache("feed is geen leesbare XML")
         except Exception as e:
             print(f"   Error: {self._verberg(str(e))}")
             return self._load_bliving_cache(self._verberg(str(e)))

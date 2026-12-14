@@ -96,4 +96,14 @@ if __name__ == "__main__":
             print("[WARN] state.json upload failed again - continuing anyway, "
                   "the price update itself already succeeded")
 
+    # Feed-alarm (14 dec 2026): de prijzen zijn hierboven al bijgewerkt met de
+    # bewaarde kopie. Nu de run bewust rood maken, zodat GitHub Peter een
+    # "Run failed"-mail stuurt. Zie feed_alarm in phase2_repricing.py.
+    if engine.feed_alarm:
+        print(f"\n[FEED-ALARM] {engine.feed_alarm}")
+        print("[FEED-ALARM] Prijzen zijn bijgewerkt met de bewaarde kopie (max 72 uur). "
+              "Run wordt bewust als mislukt gemeld zodat er een mail komt. "
+              "Voorraad wordt in deze periode NIET bijgewerkt.")
+        sys.exit(1)
+
     print("\n[DONE] Single repricing iteration complete")
