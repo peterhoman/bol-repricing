@@ -196,7 +196,7 @@ def run(task_name):
                    if ln.strip().startswith(("[MATCH]", "[DONE]", "[PROBE]", "[KEPT]",
                                              "[REVERTED]", "[AUTO]", "[ERROR]", "[STOP]",
                                              "[GEWEIGERD]", "[LET OP]", "[AUDIT]",
-                                             "[FLOOR]", "[WARN]", "[CSV]", "[OPTIMIZE]", "[VAKANTIE]", "[WINKEL DICHT]", "TIMEOUT", "CRASH"))]
+                                             "[FLOOR]", "[WARN]", "[CSV]", "[OPTIMIZE]", "[VAKANTIE]", "[WINKEL DICHT]", "[FEED-CONTROLE]", "[FEED] B-Living", "TIMEOUT", "CRASH"))]
 
     entry = {
         "task": task_name,

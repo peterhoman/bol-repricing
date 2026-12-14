@@ -172,21 +172,43 @@ class RepricingEngine:
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
-            self.bliving_feed_bytes = response.content
 
+            # Controle op de feed (14 dec 2026, Peter: "ja bouw de controle
+            # maar"). Aanleiding: B-Living krijgt op 4 jan 2027 een nieuw
+            # feed-adres. Vroeger werd een ontbrekende <klantprijs> gelezen
+            # als 0 (findtext(..., '0')): dan zakt de bodemprijs van ALLES naar
+            # ~EUR 11,80. Nu: geen/lege/onleesbare/nul-prijs of geen EAN = dat
+            # product overslaan, en daarna de hele feed toetsen
+            # (_controleer_feed). Klopt hij niet, dan rekenen we met de
+            # bewaarde kopie, alsof B-Living onbereikbaar is, en de vreemde
+            # feed wordt NIET als nieuwe kopie bewaard.
+            prijzen, titels, totaal, overgeslagen = {}, {}, 0, 0
             for product in root.findall('product'):
+                totaal += 1
+                ean = (product.findtext('ean') or '').strip()
+                tekst = (product.findtext('klantprijs') or '').strip()
                 try:
-                    ean = product.findtext('ean', '').strip()
-                    klantprijs_text = product.findtext('klantprijs', '0').strip()
-                    klantprijs = float(klantprijs_text)
+                    klantprijs = float(tekst)
+                except ValueError:
+                    klantprijs = 0.0
+                if not ean or not (0 < klantprijs < 100000):   # ook nan/inf eruit
+                    overgeslagen += 1
+                    continue
+                prijzen[ean] = klantprijs
+                titels[ean] = (product.findtext('titel', '') or '').strip()
 
-                    self.bliving_klantprijzen[ean] = klantprijs
-                    self.bliving_titels[ean] = (product.findtext('titel', '') or '').strip()
-                except:
-                    pass
+            kopie = self._read_bliving_cache()
+            fout = self._controleer_feed(prijzen, totaal, overgeslagen, kopie)
+            if fout:
+                print(f"   [FEED-CONTROLE] feed van B-Living klopt niet: {fout}")
+                return self._load_bliving_cache(f"feed klopt niet: {fout}", kopie)
 
-            print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living")
-            self._save_bliving_cache()
+            self.bliving_klantprijzen = prijzen
+            self.bliving_titels = titels
+            self.bliving_feed_bytes = response.content
+            print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living"
+                  f" ({overgeslagen} van {totaal} producten zonder EAN of prijs overgeslagen)")
+            self._save_bliving_cache(kopie)
             return True
         except Exception as e:
             print(f"   Error: {e}")
@@ -206,6 +228,40 @@ class RepricingEngine:
     BLIVING_CACHE_FILE = "bliving_cache.json"
     CACHE_MAX_UREN = 72
     CACHE_MIN_UREN = 6
+
+    # Grenzen van de feedcontrole (14 dec 2026). Ruim gekozen: in een gewone
+    # week wijzigt B-Living een handvol prijzen; deze grenzen gaan pas af als
+    # er iets structureel mis is (ander veld, andere betekenis, halve feed).
+    FEED_MIN_ARTIKELEN = 1000          # absolute ondergrens (nu ~5200)
+    FEED_MIN_DEEL_VAN_KOPIE = 0.80     # minstens 80% van het aantal in de kopie
+    FEED_MAX_OVERGESLAGEN = 0.10       # hooguit 10% producten zonder EAN/prijs (nu ~0,6%)
+    FEED_GROTE_SPRONG = 0.50           # een prijs die >50% afwijkt van de kopie ...
+    FEED_MAX_DEEL_SPRONGEN = 0.10      # ... mag bij hooguit 10% van de artikelen
+
+    def _controleer_feed(self, prijzen, totaal, overgeslagen, kopie):
+        """Geeft een reden (tekst) als de feed niet klopt, anders None."""
+        n = len(prijzen)
+        if totaal == 0:
+            return "geen enkel <product> gevonden (andere opbouw?)"
+        if overgeslagen > self.FEED_MAX_OVERGESLAGEN * totaal:
+            return (f"{overgeslagen} van {totaal} producten zonder EAN of bruikbare klantprijs "
+                    f"(ander veld of andere schrijfwijze?)")
+        if n < self.FEED_MIN_ARTIKELEN:
+            return f"maar {n} artikelen met prijs (minimaal {self.FEED_MIN_ARTIKELEN})"
+        oud = (kopie or {}).get("klantprijzen") or {}
+        oud = {k: float(v) for k, v in oud.items() if k and float(v) > 0}
+        if not oud:
+            return None   # geen kopie om mee te vergelijken: alleen de vaste grenzen
+        if n < self.FEED_MIN_DEEL_VAN_KOPIE * len(oud):
+            return f"maar {n} artikelen, de bewaarde kopie had er {len(oud)}"
+        samen = [e for e in prijzen if e in oud]
+        if len(samen) < self.FEED_MIN_DEEL_VAN_KOPIE * len(oud):
+            return f"maar {len(samen)} van de {len(oud)} EAN's uit de kopie teruggevonden (andere EAN's?)"
+        sprongen = sum(1 for e in samen if abs(prijzen[e] - oud[e]) > self.FEED_GROTE_SPRONG * oud[e])
+        if sprongen > self.FEED_MAX_DEEL_SPRONGEN * len(samen):
+            return (f"{sprongen} van {len(samen)} klantprijzen wijken meer dan "
+                    f"{self.FEED_GROTE_SPRONG:.0%} af van de bewaarde kopie (andere betekenis van de prijs?)")
+        return None
 
     def _bliving_cache_url(self):
         repo = os.getenv("GITHUB_REPO")
@@ -227,9 +283,10 @@ class RepricingEngine:
         except Exception:
             return None
 
-    def _save_bliving_cache(self):
+    def _save_bliving_cache(self, bestaand=None):
         try:
-            bestaand = self._read_bliving_cache()
+            if bestaand is None:
+                bestaand = self._read_bliving_cache()
             if bestaand and bestaand.get("bewaard"):
                 leeftijd = datetime.now() - datetime.fromisoformat(bestaand["bewaard"])
                 if leeftijd < timedelta(hours=self.CACHE_MIN_UREN):
@@ -243,8 +300,10 @@ class RepricingEngine:
         except Exception as e:
             print(f"   [FEED] bewaarde feed niet ververst ({e}) - geen gevolg")
 
-    def _load_bliving_cache(self, reden):
-        cache = self._read_bliving_cache()
+    def _load_bliving_cache(self, reden, cache=None):
+        self.bliving_feed_bytes = None   # XML dan opbouwen uit de vorige XML + kopie
+        if cache is None:
+            cache = self._read_bliving_cache()
         if not cache or not cache.get("klantprijzen"):
             print(f"   [FEED] B-Living onbereikbaar ({reden}) en geen bewaarde feed - stoppen")
             return False
