@@ -187,9 +187,13 @@ class RepricingEngine:
             response = self._get_with_retries(feed_url)
             if response.status_code != 200:
                 print(f"   Error: {response.status_code}")
-                if response.status_code in (404, 410):
+                # Alarm bij elke blijvende 4xx (18 dec 2026, Peter: "ja bouw en
+                # test"): een dode link kan ook 401/403 geven i.p.v. 404/410.
+                # Niet bij 408 (time-out) en 429 (te veel verzoeken): die zijn
+                # tijdelijk. 5xx blijft zonder alarm (tijdelijke storing).
+                if 400 <= response.status_code < 500 and response.status_code not in (408, 429):
                     self.feed_alarm = (f"feed-adres geeft HTTP {response.status_code}: "
-                                       f"bestaat niet (meer), adres verlopen of verkeerd?")
+                                       f"bestaat niet (meer), geen toegang, adres verlopen of verkeerd?")
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
