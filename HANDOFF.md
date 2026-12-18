@@ -2443,7 +2443,7 @@ Nagekeken in de code (phase2_repricing.load_bliving_feed + github_action_reprice
 | 404 of 410 | bewaarde kopie, XML gewoon geüpload, daarna bewust rood | elke wekkerrun (± elk halfuur) mail "Run failed" met [FEED-ALARM] |
 | omleiding naar een webpagina (200 + HTML) | geen XML -> of, als het nette XML is, geen <product> -> afgekeurd; kopie; rood | idem, mail |
 | lege feed (leeg antwoord of <products/>) | geen XML / afgekeurd; kopie; rood | idem, mail |
-| 401/403 of andere 4xx | kopie, GROEN, geen alarm | niets (stil) |
+| 401/403 of andere 4xx (niet 408/429) | kopie, XML geüpload, bewust rood (sinds 18 dec, commit 429fb411) | mail "Run failed" |
 | 5xx, time-out, domein weg | ~10 min opnieuw proberen, dan kopie, GROEN | niets (stil) |
 In ALLE gevallen blijven de prijzen veilig: er wordt gerekend met de bewaarde
 kopie (laatste goede feed, max 6 uur oud bij de wissel, bruikbaar 72 uur,
@@ -2467,3 +2467,9 @@ Komt de link na 13:30, dan draait de sync op de kopie: geen probleem.
    in het log. Daarna de eerstvolgende pc-taak (automation_log.json).
 NIET opruimen vóór fase 4: het oude adres in de git-geschiedenis/oude
 code en de ongebruikte regel CHANNABLE_FEED_URL in .env.
+
+Alarm uitgebreid naar alle blijvende 4xx (18 dec 14:43, commit 429fb411,
+Peter: "ja bouw en test"): test 21/21, run van 15:05 (50311373614) groen.
+BE heeft hetzelfde alarm sinds 17 dec (eigen commit 1c959f6c).
+AFSPRAAK: Peter neemt op 4 jan, zodra hij de link heeft, met elke chat door
+wat hij moet doen. Niets vooraf uitvoeren.
