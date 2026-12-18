@@ -2426,3 +2426,44 @@ mondeling doorgegeven): de afrondfout in
 `calculate_klantprijs_for_target_price` zit daar vrijwel zeker ook, want
 het is dezelfde formulestructuur. Hun "één cent, maximaal ~30 minuten"-
 verklaring dekt het niet.
+
+
+## MA 4 JAN 2027: DRAAIBOEK FEEDWISSEL B-LIVING (voorbereid 18 dec)
+
+Nieuw van Bas (via Peter, 18 dec): de nieuwe link komt ma 4-1 rond 11:00,
+precieze tijd onbekend. De oude link werkt niet meer zodra de nieuwe actief
+is. Volgorde: eerst vergelijkt de B-living-feedchat oud en nieuw; pas als
+dat klopt geeft Peter de link aan deze chat. De link NOOIT in code, HANDOFF,
+commits, logs of berichten aan andere chats (repo is openbaar).
+
+**Wat er in het gat gebeurt (oude link dood, nieuwe nog niet ingesteld).**
+Nagekeken in de code (phase2_repricing.load_bliving_feed + github_action_reprice):
+| oude link geeft | wat de run doet | Peter ziet |
+|---|---|---|
+| 404 of 410 | bewaarde kopie, XML gewoon geüpload, daarna bewust rood | elke wekkerrun (± elk halfuur) mail "Run failed" met [FEED-ALARM] |
+| omleiding naar een webpagina (200 + HTML) | geen XML -> of, als het nette XML is, geen <product> -> afgekeurd; kopie; rood | idem, mail |
+| lege feed (leeg antwoord of <products/>) | geen XML / afgekeurd; kopie; rood | idem, mail |
+| 401/403 of andere 4xx | kopie, GROEN, geen alarm | niets (stil) |
+| 5xx, time-out, domein weg | ~10 min opnieuw proberen, dan kopie, GROEN | niets (stil) |
+In ALLE gevallen blijven de prijzen veilig: er wordt gerekend met de bewaarde
+kopie (laatste goede feed, max 6 uur oud bij de wissel, bruikbaar 72 uur,
+dus tot uiterlijk do 7-1 ~11:00). Een foute feed wordt nooit als kopie
+bewaard. Wel staat de VOORRAAD stil (XML wordt opgebouwd uit de vorige XML)
+tot de nieuwe link er is. De rode runs en mails zijn VERWACHT.
+Pc-taken (ma 4-1: 08:15 snelstart, 10:00 probe, 11:30 probe-controle
+(doet niets), 13:30 sync): die gebruiken .env en vallen net zo terug op de
+kopie. Ze sturen geen mail; een [FEED-CONTROLE]/[FEED]-regel komt in
+automation_log.json. 08:15 en 10:00 vallen waarschijnlijk vóór de wissel.
+Komt de link na 13:30, dan draait de sync op de kopie: geen probleem.
+
+**Stappen op 4-1.**
+1. Peter: github.com/peterhoman/bol-repricing > Settings > Secrets and
+   variables > Actions > potloodje bij BLIVING_FEED_URL > nieuwe link
+   plakken > "Update secret" (Geheim bijwerken).
+2. Peter plakt dezelfde link in DEZE chat (niet in andere chats).
+3. Ik: .env-regel BLIVING_FEED_URL vervangen (eerst kopie van .env maken),
+   eerste wekkerrun nakijken: "Loaded ~5284 klantprijzen", geen
+   [FEED-ALARM]/[FEED-CONTROLE], groen, "bewaarde feed ververst", adres 0x
+   in het log. Daarna de eerstvolgende pc-taak (automation_log.json).
+NIET opruimen vóór fase 4: het oude adres in de git-geschiedenis/oude
+code en de ongebruikte regel CHANNABLE_FEED_URL in .env.
