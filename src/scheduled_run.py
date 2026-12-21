@@ -61,9 +61,19 @@ TASKS = {
 # belanden. Daarom in dit venster: sync en optimize overslaan (met logregel),
 # de snelstart mag draaien (verlaagt alleen, bevriest niets). Na de laatste
 # dag gaat alles vanzelf weer aan. Datums aanpassen als Peter andere noemt.
+#
+# 21 dec 2026 (Peter: "pauzeer de sync maar tot ik aangeef dat we weer op 3-5
+# dagen zitten"): levertijd NL en BE tijdelijk 4-8 dagen i.p.v. 3-5 (leverancier
+# dicht met de feestdagen). Met een langere levertijd verliezen we koopblokken
+# door de LEVERTIJD, niet door de prijs: de sync zou die winnaars ontdooien (dan
+# zakken ze naar de bodem) en optimize zou verhogen en een verlies ten onrechte
+# aan de prijs toeschrijven. Dus weer hetzelfde venster. GEEN vaste einddatum:
+# TOT staat ver weg; zodra Peter "weer 3-5 dagen" zegt, TOT op gisteren zetten.
+# De snelstart (08:15, alleen verlagen/bevriezen) en de cloudruns lopen door.
 from datetime import date as _date
-WINKEL_DICHT_VAN = _date(2026, 9, 23)
-WINKEL_DICHT_TOT = _date(2026, 9, 25)   # winkel gaat in het weekend van 26-27 sept (op afstand) weer aan; pc is dan uit
+WINKEL_DICHT_VAN = _date(2026, 12, 21)
+WINKEL_DICHT_TOT = _date(2027, 1, 31)   # = "tot Peter zegt dat de levertijd weer 3-5 dagen is"
+WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (feestdagen leverancier), tot Peter zegt dat het weer 3-5 is"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
 
@@ -151,9 +161,9 @@ def run(task_name):
     script, args = TASKS[task_name]
     started = datetime.now()
     if task_name in WINKEL_DICHT_TAKEN and WINKEL_DICHT_VAN <= started.date() <= WINKEL_DICHT_TOT:
-        regel = (f"[WINKEL DICHT] {task_name} overgeslagen: winkel uit van {WINKEL_DICHT_VAN:%d-%m} t/m "
-                 f"{WINKEL_DICHT_TOT:%d-%m} - sync zou alle bevroren artikelen ontdooien, optimize zou "
-                 f"verhogen zonder koopblok. Bevroren prijzen blijven staan.")
+        regel = (f"[WINKEL DICHT] {task_name} overgeslagen sinds {WINKEL_DICHT_VAN:%d-%m}: {WINKEL_DICHT_REDEN}"
+                 f" - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan."
+                 f" Bevroren prijzen blijven staan.")
         entry = {"task": task_name, "started": started.isoformat(timespec="seconds"), "duration_s": 0,
                  "exit_code": 0, "result": "ok", "summary": [regel]}
         LOG_DIR.mkdir(exist_ok=True)
