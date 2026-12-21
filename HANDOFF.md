@@ -2489,6 +2489,8 @@ verliezen aan de prijs toeschrijven (zelfde les als vakantie sept).
 NIET gepauzeerd: auto-ontdooien in de cloudrun via een nieuwe "geen
 koopblok"-CSV. Advies aan Peter: geen nieuwe bol-CSV uploaden tot de
 levertijd terug is.
-OPHEFFEN zodra Peter "weer 3-5 dagen" zegt: WINKEL_DICHT_TOT op gisteren
-zetten (of de datums terug), pushen. Takenbord 23-12 herinnert eraan.
+OPHEFFEN zodra Peter "weer 3-5 dagen" zegt: WINKEL_DICHT_TOT op de dag NA
+het terugzetten zetten (tip BE: bol verdeelt de koopblokken pas na ~een dag
+opnieuw, anders ziet de eerste sync nog valse verliezen), pushen.
+BE heeft dezelfde pauze sinds 21-12 (commit b5701b81). Takenbord 23-12 herinnert eraan.
 BE is ingelicht (doet het alleen met Peters ja in de BE-chat).
