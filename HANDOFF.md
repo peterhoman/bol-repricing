@@ -2473,3 +2473,22 @@ Peter: "ja bouw en test"): test 21/21, run van 15:05 (50311373614) groen.
 BE heeft hetzelfde alarm sinds 17 dec (eigen commit 1c959f6c).
 AFSPRAAK: Peter neemt op 4 jan, zodra hij de link heeft, met elke chat door
 wat hij moet doen. Niets vooraf uitvoeren.
+
+
+## MA 21 DEC: LEVERTIJD TIJDELIJK 4-8 DAGEN -> SYNC EN OPTIMIZE GEPAUZEERD
+
+Peter: levertijd op bol NL en BE van 3-5 naar 4-8 dagen (leverancier dicht met
+de feestdagen), waarschijnlijk ~2 dagen. Peter: "pauzeer de sync maar tot ik
+aangeef dat we weer op 3-5 dagen zitten". Commit c95dfefa (~08:10, vóór de
+10:00-ronde): WINKEL_DICHT-venster in scheduled_run.py, VAN 21-12-2026, TOT
+31-1-2027 (vangnet, géén echte einddatum). sync (13:30) en probe_start
+(10:00, optimize/verhogen) worden overgeslagen; snelstart 08:15 en de
+cloudruns lopen door. Waarom: met langere levertijd verliezen we koopblokken
+door de levertijd; sync zou winnaars ontdooien, optimize zou verhogen en
+verliezen aan de prijs toeschrijven (zelfde les als vakantie sept).
+NIET gepauzeerd: auto-ontdooien in de cloudrun via een nieuwe "geen
+koopblok"-CSV. Advies aan Peter: geen nieuwe bol-CSV uploaden tot de
+levertijd terug is.
+OPHEFFEN zodra Peter "weer 3-5 dagen" zegt: WINKEL_DICHT_TOT op gisteren
+zetten (of de datums terug), pushen. Takenbord 23-12 herinnert eraan.
+BE is ingelicht (doet het alleen met Peters ja in de BE-chat).
