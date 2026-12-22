@@ -2494,3 +2494,12 @@ het terugzetten zetten (tip BE: bol verdeelt de koopblokken pas na ~een dag
 opnieuw, anders ziet de eerste sync nog valse verliezen), pushen.
 BE heeft dezelfde pauze sinds 21-12 (commit b5701b81). Takenbord 23-12 herinnert eraan.
 BE is ingelicht (doet het alleen met Peters ja in de BE-chat).
+
+**OPGEHEVEN (22 dec 23:50):** Peter: "levertijd staat weer terug op 3-5 dagen
+dus 24 december weer bestand op github". WINKEL_DICHT_TOT = 23-12-2026, dus
+23 dec nog overgeslagen en vanaf 24 dec draaien optimize (10:00) en sync
+(13:30) vanzelf weer. Getest met nagemaakte datums. Nakijken op 24 dec: hoeveel
+winnaars ontdooit de sync van 13:30? (gewoon is 0-10).
+Rode run 22 dec 15:35 (51083903375): B-Living onbereikbaar (kopie werkte) en
+daarna gaf GitHub fout 500 bij het uploaden van de XML. Vorige XML bleef staan,
+latere runs waren goed. Geen actie.

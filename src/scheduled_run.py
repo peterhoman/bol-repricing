@@ -67,13 +67,15 @@ TASKS = {
 # dicht met de feestdagen). Met een langere levertijd verliezen we koopblokken
 # door de LEVERTIJD, niet door de prijs: de sync zou die winnaars ontdooien (dan
 # zakken ze naar de bodem) en optimize zou verhogen en een verlies ten onrechte
-# aan de prijs toeschrijven. Dus weer hetzelfde venster. GEEN vaste einddatum:
-# TOT staat ver weg; zodra Peter "weer 3-5 dagen" zegt, TOT op gisteren zetten.
+# aan de prijs toeschrijven. Dus weer hetzelfde venster.
+# 22 dec, laat op de avond: Peter heeft de levertijd teruggezet naar 3-5. TOT =
+# 23 dec, dus een dag extra: bol verdeelt de koopblokken pas na ~een dag
+# opnieuw. Vanaf 24 dec draaien optimize (10:00) en sync (13:30) weer vanzelf.
 # De snelstart (08:15, alleen verlagen/bevriezen) en de cloudruns lopen door.
 from datetime import date as _date
 WINKEL_DICHT_VAN = _date(2026, 12, 21)
-WINKEL_DICHT_TOT = _date(2027, 1, 31)   # = "tot Peter zegt dat de levertijd weer 3-5 dagen is"
-WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (feestdagen leverancier), tot Peter zegt dat het weer 3-5 is"
+WINKEL_DICHT_TOT = _date(2026, 12, 23)   # t/m deze dag; de dag erna gaat alles weer aan
+WINKEL_DICHT_REDEN = "levertijd was tijdelijk 4-8 dagen (feestdagen leverancier); vanaf 24-12 weer normaal"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
 
