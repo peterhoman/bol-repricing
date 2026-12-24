@@ -1,21 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-09T08:15:01",
-    "duration_s": 263,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] upload van vandaag (05:37 UTC) - verse lijst",
-      "[MATCH] Checking 208 active EAN(s) for immediate price-matching...",
-      "[MATCH] Matched (undercut competitor): 201",
-      "[MATCH] Already winning (frozen now): 7",
-      "[MATCH] Hit minimum price floor: 123",
-      "[MATCH] Check failed: 19",
-      "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-09T10:00:02",
     "duration_s": 178,
@@ -743,6 +727,22 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] sync overgeslagen sinds 21-12: levertijd was tijdelijk 4-8 dagen (feestdagen leverancier); vanaf 24-12 weer normaal - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2026-12-24T08:15:00",
+    "duration_s": 251,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[CSV] upload van vandaag (00:21 UTC) - verse lijst",
+      "[MATCH] Checking 193 active EAN(s) for immediate price-matching...",
+      "[MATCH] Matched (undercut competitor): 187",
+      "[MATCH] Already winning (frozen now): 6",
+      "[MATCH] Hit minimum price floor: 128",
+      "[MATCH] Check failed: 19",
+      "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
     ]
   }
 ]
