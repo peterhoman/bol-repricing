@@ -2503,3 +2503,16 @@ winnaars ontdooit de sync van 13:30? (gewoon is 0-10).
 Rode run 22 dec 15:35 (51083903375): B-Living onbereikbaar (kopie werkte) en
 daarna gaf GitHub fout 500 bij het uploaden van de XML. Vorige XML bleef staan,
 latere runs waren goed. Geen actie.
+
+## DO 24 DEC 01:30: KOLOMKOP "ean" IN KLEINE LETTERS (Peter: "ja zet maar live")
+
+Peter kon de export niet downloaden en kopieerde de lijst: 2 kolommen,
+kop `productinformatie;ean` in plaats van `EAN`. Inlezen ging goed, maar
+remove_eans_from_csv (phase2) en add_eans_to_csv (sync_buybox) zochten exact
+"EAN". Winnaars bleven dus in de CSV staan en de volgende cloud-run ontdooide
+ze. Bewijs: 14 dec 13:39, zelfde soort bestand, sync 223 -> 229 bevroren en
+de run erna weer 223.
+Oplossing: de kop wordt hoofdletterongevoelig vergeleken. NIET terugdraaien:
+Peter mag gewoon kopiëren. Getest met het kleine en een groot bestand.
+BE ingelicht. Nakijken 24 dec: na de ochtendtaak van 08:15 moet er een commit
+"Remove N newly-frozen EAN(s)" zijn (als er winnaars waren).
