@@ -2516,3 +2516,14 @@ Oplossing: de kop wordt hoofdletterongevoelig vergeleken. NIET terugdraaien:
 Peter mag gewoon kopiëren. Getest met het kleine en een groot bestand.
 BE ingelicht. Nakijken 24 dec: na de ochtendtaak van 08:15 moet er een commit
 "Remove N newly-frozen EAN(s)" zijn (als er winnaars waren).
+
+## VR 25 DEC 10:15: PREFLIGHT 3 POGINGEN (Peter: "ja bouw maar en zet maar live")
+
+Run 51752269392 (25 dec 09:05) stopte na 6 s: GitHub gaf eenmalig 503 op
+master_tracked.json. Vorige feed bleef staan, 09:35 weer goed. preflight_or_die
+in github_action_reprice.py probeert nu elk bestand 3x met 5 s ertussen; daarna
+dezelfde noodstop (exit 1, niets uploaden). NIET verder oprekken tot "doorgaan":
+zonder die bestanden zou alles op volle prijs komen. Dit was voorstel 2 bij
+"MISLUKTE CLOUD-RUNS (meting 16 sept)". Getest: 7/7 nagemaakte situaties.
+Nagekeken 25 dec: sync van 24 dec 13:30 = +7 winnaars, -2 verloren (normaal) en
+de winnaars bleven bevroren. Fix kolomkop "ean" en einde levertijdpauze werken.

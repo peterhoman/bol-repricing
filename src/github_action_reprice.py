@@ -10,6 +10,7 @@ published repricing_current.xml on GitHub instead of relying on memory.
 """
 import os
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -20,6 +21,8 @@ from phase2_repricing import RepricingEngine
 
 CSV_URL = "https://api.github.com/repos/peterhoman/bol-repricing/contents/bolcom_productinformatie.csv"
 RAW_BASE = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main"
+PREFLIGHT_POGINGEN = 3
+PREFLIGHT_WACHT = 5   # seconden tussen de pogingen
 
 
 def preflight_or_die():
@@ -37,13 +40,24 @@ def preflight_or_die():
     destroyed one. So: if any of these state files fails to load, exit(1)
     WITHOUT uploading anything. Red workflow mails during such an outage are
     deliberate and safe.
+
+    25 dec 2026 (Peter: "ja bouw maar en zet maar live"): 3 pogingen per
+    bestand i.p.v. 1. Een storing van een paar seconden bij GitHub (503) gaf
+    een rode run en een mail. De noodstop zelf blijft precies hetzelfde.
     """
     for filename in ("frozen.json", "state.json", "master_tracked.json"):
-        try:
-            r = requests.get(f"{RAW_BASE}/{filename}", timeout=30)
-            status = r.status_code
-        except Exception as exc:
-            status = f"error: {exc}"
+        for poging in range(1, PREFLIGHT_POGINGEN + 1):
+            try:
+                r = requests.get(f"{RAW_BASE}/{filename}", timeout=30)
+                status = r.status_code
+            except Exception as exc:
+                status = f"error: {exc}"
+            if status == 200:
+                break
+            if poging < PREFLIGHT_POGINGEN:
+                print(f"[PREFLIGHT] {filename} poging {poging}/{PREFLIGHT_POGINGEN} "
+                      f"mislukt ({status}), opnieuw over {PREFLIGHT_WACHT}s...")
+                time.sleep(PREFLIGHT_WACHT)
         if status != 200:
             print(f"\n[PREFLIGHT] {filename} not readable ({status}) - "
                   f"aborting WITHOUT uploading. Yesterday's feed stays live.")
