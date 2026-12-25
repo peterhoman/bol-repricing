@@ -1,16 +1,5 @@
 [
   {
-    "task": "sync",
-    "started": "2026-12-10T13:30:02",
-    "duration_s": 547,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] Frozen total now: 223 (+3 new, -6 unfrozen)",
-      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
-    ]
-  },
-  {
     "task": "morning",
     "started": "2026-12-11T08:15:00",
     "duration_s": 275,
@@ -743,6 +732,17 @@
     "result": "ok",
     "summary": [
       "[DONE] No probes currently in progress"
+    ]
+  },
+  {
+    "task": "sync",
+    "started": "2026-12-25T13:30:01",
+    "duration_s": 494,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] Frozen total now: 226 (+1 new, -0 unfrozen)",
+      "[DONE] Big-gap total now: 0 (+0 new, -0 cleared)"
     ]
   }
 ]
