@@ -2547,4 +2547,7 @@ Getest: 24 nagebootste storingen + pc-taken; normale run exact gelijk.
 **Dubbele runs sinds 25 dec 11:35** (5 min na elkaar): de klok van
 github-wekker loopt ruim 1 s per dag voor, zodat een run op :59 niet als
 "klaar" telt. Elke extra run = 0,50 extra omlaag (bodem blijft bewaakt).
-Reparatie ligt bij de centrale chat en wacht op Peters ja daar; hier niets doen.
+**Verholpen 26 dec 08:49** door de centrale chat (met Peters ja): de wekker
+gebruikt GitHubs tijd en telt een run tot 60 s te vroeg mee. 09:05 startte een keer.
+Eerste run met lees_statusbestand: 51919392389 (26 dec 09:05), geslaagd, 5263
+artikelen, 0 omhoog, 186 omlaag. Een echte storing is er nog niet mee geweest.
