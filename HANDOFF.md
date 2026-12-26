@@ -2527,3 +2527,24 @@ zonder die bestanden zou alles op volle prijs komen. Dit was voorstel 2 bij
 "MISLUKTE CLOUD-RUNS (meting 16 sept)". Getest: 7/7 nagemaakte situaties.
 Nagekeken 25 dec: sync van 24 dec 13:30 = +7 winnaars, -2 verloren (normaal) en
 de winnaars bleven bevroren. Fix kolomkop "ean" en einde levertijdpauze werken.
+
+## ZA 26 DEC: STATUSBESTANDEN LEZEN OF STOPPEN (Peter: "ja zet maar live")
+
+Rode runs 25 dec 17:05 (51811666290) en 20:50 (51839046595): GitHub gaf 503 op
+master_tracked.json, 3 pogingen in 10 s waren te kort. Prijslijsten nagekeken:
+geen vreemde sprongen.
+**Het gat erachter:** de load_*-functies lazen dezelfde bestanden daarna nog
+eens en gaven bij een fout stilletjes {} / [] terug. Nagebootst (nieuwe dag):
+een 503 op frozen.json = 216 verkeerde of ontbrekende prijzen. De herkansing
+van 25 dec maakte die kans iets groter. BE vond hetzelfde (018cc99a).
+**Oplossing:** lees_statusbestand() in phase2_repricing.py leest alle
+statusbestanden en de vorige XML: 4 pogingen (na 5/10/20 s), om en om raw en
+Contents-API, inhoud gecontroleerd, daarna exit 1 zonder upload.
+preflight_or_die is vervallen (het stuk van 25 dec hierboven dus ook). Geldt
+ook voor ochtendtaak, optimize en sync op de pc; die mailen niet maar staan
+als FAILED in automation_log.json. NOOIT terug naar een lege waarde bij een fout.
+Getest: 24 nagebootste storingen + pc-taken; normale run exact gelijk.
+**Dubbele runs sinds 25 dec 11:35** (5 min na elkaar): de klok van
+github-wekker loopt ruim 1 s per dag voor, zodat een run op :59 niet als
+"klaar" telt. Elke extra run = 0,50 extra omlaag (bodem blijft bewaakt).
+Reparatie ligt bij de centrale chat en wacht op Peters ja daar; hier niets doen.

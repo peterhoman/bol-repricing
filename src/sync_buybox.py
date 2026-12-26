@@ -27,7 +27,7 @@ import requests
 from dotenv import load_dotenv
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from phase2_repricing import RepricingEngine
+from phase2_repricing import RepricingEngine, lees_statusbestand
 
 load_dotenv()
 
@@ -124,10 +124,8 @@ def add_eans_to_csv(eans):
 
 def main():
     engine = RepricingEngine(CSV_URL)
-    frozen = json.loads(requests.get(
-        f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/frozen.json", timeout=15).text or "{}")
-    big_gap = json.loads(requests.get(
-        f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/big_gap.json", timeout=15).text or "{}")
+    frozen = lees_statusbestand("frozen.json", dict)
+    big_gap = lees_statusbestand("big_gap.json", dict)
     last_published = engine.load_last_published_klantprijzen()
 
     session = requests.Session()

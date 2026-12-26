@@ -43,7 +43,7 @@ from pathlib import Path
 from datetime import datetime, date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from phase2_repricing import RepricingEngine
+from phase2_repricing import RepricingEngine, lees_statusbestand
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -76,10 +76,8 @@ def github_headers():
 
 
 def fetch_json(filename, default=None):
-    r = requests.get(f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/{filename}", timeout=15)
-    if r.status_code == 200:
-        return r.json()
-    return default if default is not None else {}
+    # Bij een storing stopt de taak (zie lees_statusbestand); nooit leeg verder.
+    return lees_statusbestand(filename, type(default) if default is not None else dict)
 
 
 def upload_json(data, filename, message):
@@ -254,13 +252,8 @@ HISTORY_BEWAREN_DAGEN = 60
 
 def fetch_json_api(filename, default=None):
     """Zoals fetch_json, maar via de Contents-API (vers, geen CDN-cache)."""
-    h = github_headers()
-    h["Accept"] = "application/vnd.github.raw"
-    h["Cache-Control"] = "no-cache"
-    r = requests.get(f"https://api.github.com/repos/{GITHUB_REPO}/contents/{filename}", headers=h, timeout=30)
-    if r.status_code == 200:
-        return json.loads(r.text)
-    return default if default is not None else {}
+    return lees_statusbestand(filename, type(default) if default is not None else dict,
+                              api_eerst=True)
 
 
 def _dagen_geleden(datum_str, vandaag):

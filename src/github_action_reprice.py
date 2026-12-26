@@ -10,64 +10,22 @@ published repricing_current.xml on GitHub instead of relying on memory.
 """
 import os
 import sys
-import time
 from pathlib import Path
 
-import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from phase2_repricing import RepricingEngine
 
 CSV_URL = "https://api.github.com/repos/peterhoman/bol-repricing/contents/bolcom_productinformatie.csv"
-RAW_BASE = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main"
-PREFLIGHT_POGINGEN = 3
-PREFLIGHT_WACHT = 5   # seconden tussen de pogingen
 
-
-def preflight_or_die():
-    """
-    Refuse to run at all while raw.githubusercontent.com is misbehaving.
-
-    Why this exists (found in BE on 17 August, hit NL just as hard): every
-    load_* function in the engine silently returns {}/[] on a non-200
-    response. During a raw-URL outage (429 rate limiting - Channable got the
-    same error on both feeds that day) a run therefore sees "no frozen, no
-    tracking, fresh day" and publishes a feed with EVERYTHING at full price -
-    wiping every frozen winner in a single upload.
-
-    A skipped run keeps yesterday's feed, which is always better than a
-    destroyed one. So: if any of these state files fails to load, exit(1)
-    WITHOUT uploading anything. Red workflow mails during such an outage are
-    deliberate and safe.
-
-    25 dec 2026 (Peter: "ja bouw maar en zet maar live"): 3 pogingen per
-    bestand i.p.v. 1. Een storing van een paar seconden bij GitHub (503) gaf
-    een rode run en een mail. De noodstop zelf blijft precies hetzelfde.
-    """
-    for filename in ("frozen.json", "state.json", "master_tracked.json"):
-        for poging in range(1, PREFLIGHT_POGINGEN + 1):
-            try:
-                r = requests.get(f"{RAW_BASE}/{filename}", timeout=30)
-                status = r.status_code
-            except Exception as exc:
-                status = f"error: {exc}"
-            if status == 200:
-                break
-            if poging < PREFLIGHT_POGINGEN:
-                print(f"[PREFLIGHT] {filename} poging {poging}/{PREFLIGHT_POGINGEN} "
-                      f"mislukt ({status}), opnieuw over {PREFLIGHT_WACHT}s...")
-                time.sleep(PREFLIGHT_WACHT)
-        if status != 200:
-            print(f"\n[PREFLIGHT] {filename} not readable ({status}) - "
-                  f"aborting WITHOUT uploading. Yesterday's feed stays live.")
-            sys.exit(1)
-    print("[PREFLIGHT] state files reachable, proceeding")
+# De aparte controle vooraf (preflight_or_die, 17 aug - 26 dec 2026) is
+# vervallen: die las de bestanden een keer extra, en een storing vlak erna
+# glipte erdoor. lees_statusbestand() in phase2_repricing.py stopt nu zelf
+# de run (exit 1, niets geupload) als een statusbestand niet leesbaar is.
 
 
 if __name__ == "__main__":
-    preflight_or_die()
-
     engine = RepricingEngine(CSV_URL)
 
     if not engine.products:

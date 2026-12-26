@@ -19,6 +19,65 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+STATUS_WACHT = (5, 10, 20)   # seconden na poging 1, 2 en 3; daarna stoppen
+
+
+def lees_statusbestand(naam, verwacht, api_eerst=False):
+    """
+    Lees een statusbestand (of de vorige XML) van GitHub, of STOP de run.
+
+    Waarom (26 dec 2026, eerder gevonden door BE): elke load_* gaf bij een
+    storing stilletjes {} / [] terug. De controle vooraf las de bestanden
+    apart, dus een 503 vlak DAARNA betekende "geen bevroren winnaars" en
+    alles naar volle prijs, en master_tracked/frozen werden overschreven.
+    Nu is er een leesbeurt per bestand en die telt. NOOIT een lege waarde
+    teruggeven bij een fout: een overgeslagen run is altijd beter.
+
+    Om en om via raw en de Contents-API: dat zijn verschillende servers bij
+    GitHub, en op 25 dec duurde de raw-storing langer dan 10 seconden.
+    verwacht: dict, list, of "xml" (geeft {ean: klantprijs}).
+    api_eerst: voor bestanden die we zelf net geschreven kunnen hebben (raw
+    kan minuten achterlopen).
+    """
+    bronnen = (f"https://raw.githubusercontent.com/peterhoman/bol-repricing/main/{naam}",
+               f"https://api.github.com/repos/peterhoman/bol-repricing/contents/{naam}")
+    if api_eerst:
+        bronnen = bronnen[::-1]
+    pogingen = len(STATUS_WACHT) + 1
+    for poging in range(pogingen):
+        url = bronnen[poging % 2]
+        try:
+            r = requests.get(url, headers=RepricingEngine._fresh_headers(url), timeout=30)
+            if r.status_code != 200:
+                reden = f"HTTP {r.status_code}"
+            elif verwacht == "xml":
+                data = {}
+                for product in ET.fromstring(r.content).findall('product'):
+                    ean = (product.findtext('ean') or '').strip()
+                    try:
+                        prijs = float((product.findtext('klantprijs') or '').strip())
+                    except ValueError:
+                        continue
+                    if ean:
+                        data[ean] = prijs
+                if data:
+                    return data
+                reden = "geen prijzen in de XML"
+            else:
+                data = r.json()
+                if isinstance(data, verwacht):
+                    return data
+                reden = f"onverwachte inhoud ({type(data).__name__})"
+        except Exception as exc:
+            reden = f"{type(exc).__name__}"
+        print(f"[STATUS] {naam} poging {poging + 1}/{pogingen} mislukt ({reden})")
+        if poging < len(STATUS_WACHT):
+            time.sleep(STATUS_WACHT[poging])
+    print(f"\n[STATUS] {naam} niet leesbaar - GESTOPT zonder iets te uploaden. "
+          f"De vorige prijzen blijven staan.")
+    sys.exit(1)
+
+
 class RepricingEngine:
     """Main repricing engine for Bol.com buybox optimization."""
 
@@ -729,24 +788,7 @@ class RepricingEngine:
         stateless run (e.g. a GitHub Actions run with no memory of previous
         runs) continue reducing prices from where the last run left off.
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/repricing_current.xml"
-        result = {}
-        try:
-            r = requests.get(url, timeout=30)
-            if r.status_code != 200:
-                return result
-            root = ET.fromstring(r.content)
-            for product in root.findall('product'):
-                ean = product.findtext('ean', '').strip()
-                kp_text = product.findtext('klantprijs', '').strip()
-                if ean and kp_text:
-                    try:
-                        result[ean] = float(kp_text)
-                    except ValueError:
-                        pass
-        except Exception as e:
-            print(f"   [WARN] Could not load last published klantprijzen: {e}")
-        return result
+        return lees_statusbestand("repricing_current.xml", "xml")
 
     def load_big_gap(self) -> dict:
         """
@@ -762,14 +804,7 @@ class RepricingEngine:
         steps, but still exempt from the daily reset until a local check
         removes the EAN (because it won the buybox, or the gap has closed).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/big_gap.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_statusbestand("big_gap.json", dict)
 
     def load_no_competitor(self) -> set:
         """
@@ -804,25 +839,11 @@ class RepricingEngine:
         also drives the EUR10 step counter and the vliegengordijn exclusion,
         neither of which applies here.
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/no_competitor.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return set(r.json())
-        except Exception:
-            pass
-        return set()
+        return set(lees_statusbestand("no_competitor.json", list))
 
     def load_state(self) -> dict:
         """Fetch state.json from GitHub (tracks the date of the last repricing run)."""
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/state.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_statusbestand("state.json", dict)
 
     def load_master_tracked(self) -> list:
         """
@@ -850,14 +871,7 @@ class RepricingEngine:
         CONFIRMS a win (moves it to frozen.json, which is the only proper
         way an EAN should leave active tracking).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/master_tracked.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return []
+        return lees_statusbestand("master_tracked.json", list)
 
     def audit_tracking_consistency(self, adjustments: dict, frozen: dict, big_gap: dict,
                                     master_tracked: set,
@@ -1037,14 +1051,7 @@ class RepricingEngine:
         klantprijs indefinitely - never reduced further, never bumped back up
         (bumping up could immediately lose the buybox again).
         """
-        url = "https://raw.githubusercontent.com/peterhoman/bol-repricing/main/frozen.json"
-        try:
-            r = requests.get(url, timeout=15)
-            if r.status_code == 200:
-                return r.json()
-        except Exception:
-            pass
-        return {}
+        return lees_statusbestand("frozen.json", dict)
 
     _MAANDEN = {m: i for i, m in enumerate(
         "januari februari maart april mei juni juli augustus september "
