@@ -72,10 +72,13 @@ TASKS = {
 # 23 dec, dus een dag extra: bol verdeelt de koopblokken pas na ~een dag
 # opnieuw. Vanaf 24 dec draaien optimize (10:00) en sync (13:30) weer vanzelf.
 # De snelstart (08:15, alleen verlagen/bevriezen) en de cloudruns lopen door.
+# 27 dec 2026 (Peter: "ja is goed"): opnieuw 4-8 dagen wegens oud en nieuw; Peter zet
+# hem wo 30 dec terug op 3-5. TOT = 31 dec (weer een dag extra). Zet Peter hem later
+# terug, schuif TOT dan mee naar de dag NA het terugzetten.
 from datetime import date as _date
-WINKEL_DICHT_VAN = _date(2026, 12, 21)
-WINKEL_DICHT_TOT = _date(2026, 12, 23)   # t/m deze dag; de dag erna gaat alles weer aan
-WINKEL_DICHT_REDEN = "levertijd was tijdelijk 4-8 dagen (feestdagen leverancier); vanaf 24-12 weer normaal"
+WINKEL_DICHT_VAN = _date(2026, 12, 28)
+WINKEL_DICHT_TOT = _date(2026, 12, 31)   # t/m deze dag; de dag erna gaat alles weer aan
+WINKEL_DICHT_REDEN = "levertijd tijdelijk 4-8 dagen (oud en nieuw), 30-12 terug naar 3-5; vanaf 01-01 weer normaal"
 WINKEL_DICHT_TAKEN = ("probe_start", "sync")
 
 

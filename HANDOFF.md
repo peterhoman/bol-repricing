@@ -2551,3 +2551,15 @@ github-wekker loopt ruim 1 s per dag voor, zodat een run op :59 niet als
 gebruikt GitHubs tijd en telt een run tot 60 s te vroeg mee. 09:05 startte een keer.
 Eerste run met lees_statusbestand: 51919392389 (26 dec 09:05), geslaagd, 5263
 artikelen, 0 omhoog, 186 omlaag. Een echte storing is er nog niet mee geweest.
+
+## ZO 27 DEC 22:15: LEVERTIJD WEER 4-8 DAGEN -> PAUZE 28 T/M 31 DEC (Peter: "ja is goed")
+
+Peter zet de levertijd NL en BE op 4-8 dagen wegens oud en nieuw en zet hem
+wo 30 dec terug op 3-5. Zelfde aanpak als 21-23 dec: WINKEL_DICHT-venster in
+scheduled_run.py, VAN 28-12-2026, TOT 31-12-2026. optimize (10:00) en sync (13:30)
+worden overgeslagen; snelstart 08:15 en de cloudruns lopen door. Vanaf vr 1 jan
+draait alles vanzelf weer. Getest met nagemaakte datums (28-12, 31-12, 01-01).
+Peter uploadt GEEN nieuw bestand van 28 t/m 31 dec; eerste nieuwe vr 1 jan.
+De dagelijkse bordtaak "Export uploaden voor NL en BE" geldt die dagen dus niet.
+Zet Peter de levertijd later terug: TOT = de dag NA het terugzetten, upload de
+dag daarna. Nakijken op 1 jan: hoeveel winnaars ontdooit de sync (gewoon 0-10)?
