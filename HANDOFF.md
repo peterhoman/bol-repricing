@@ -2576,7 +2576,7 @@ Oorzaak (Channable?) en moment niet vastgesteld. Komt de EAN terug, dan pakt het
 script ze vanzelf op. Peter heeft Bas gemaild; de chat "B-living feed opAvantius-nieuw"
 legt het aan Peter voor. EAN niet zelf terugzetten zolang -D onduidelijk is.
 
-**KLAARGEZET, NIET LIVE (29 dec 14:30).** Lokale tak `klaar-oude-ean` (commit 464614f7,
+**KLAARGEZET, NIET LIVE (29 dec 14:30).** Lokale tak `klaar-oude-ean` (2 commits,
 alleen op Peters pc, niet gepusht): `vul_oude_eans_aan` + lijst OUDE_EANS_D (42 stuks)
 in phase2_repricing.py. Vult de oude EAN in als sku op -D eindigt, EAN leeg is en de EAN
 nergens anders staat; ook in de XML voor Channable en bij de bewaarde kopie. Getest
@@ -2588,3 +2588,7 @@ Bluemate (Tiptopshop): alle 42 stonden bij ons op bol; 33 van de 41 zijn 29-12 0
 gezien, de poef voor het laatst 23-12 (dag voor zijn -D). 8 al langer niet (27-10 t/m 5-12).
 Channable-uitleg: koppelt normaal op EAN ("Unique ID per item") en verwijdert aanbod dat
 niet in de run zit. Peters eigen instelling niet gezien (Channable vroeg om een inlog).
+Aangevuld 29 dec: OUDE_FOTOS_D (41 links van 28-12). Vervangt het fotoveld alleen als
+daar het logo staat (pad placeholder/default); alle 41 geopend, echte productfoto's.
+De poef heeft een eigen foto. Na de feedwissel van 4 jan kunnen de oude links stoppen:
+dan nakijken. Peter vermoedt uitverkoop door de samenvoeging met Duif (1-1).
