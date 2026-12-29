@@ -2576,7 +2576,7 @@ Oorzaak (Channable?) en moment niet vastgesteld. Komt de EAN terug, dan pakt het
 script ze vanzelf op. Peter heeft Bas gemaild; de chat "B-living feed opAvantius-nieuw"
 legt het aan Peter voor. EAN niet zelf terugzetten zolang -D onduidelijk is.
 
-**KLAARGEZET, NIET LIVE (29 dec 14:30).** Lokale tak `klaar-oude-ean` (commit 56c4dbc7,
+**KLAARGEZET, NIET LIVE (29 dec 14:30).** Lokale tak `klaar-oude-ean` (commit 464614f7,
 alleen op Peters pc, niet gepusht): `vul_oude_eans_aan` + lijst OUDE_EANS_D (42 stuks)
 in phase2_repricing.py. Vult de oude EAN in als sku op -D eindigt, EAN leeg is en de EAN
 nergens anders staat; ook in de XML voor Channable en bij de bewaarde kopie. Getest
