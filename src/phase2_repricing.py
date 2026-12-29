@@ -78,6 +78,133 @@ def lees_statusbestand(naam, verwacht, api_eerst=False):
     sys.exit(1)
 
 
+# Oude EAN's bij B-Living-artikelen die sinds 29 dec 2026 "-D" achter het
+# nummer hebben en een LEEG ean-veld (poef 7052GGJN01 sinds 24 dec). Zonder
+# EAN staan ze niet meer op bol (gemeten 29 dec). Alleen aangevuld als nummer EN lege EAN kloppen en de
+# EAN nergens anders in de feed staat; vult B-Living hem weer in, dan doet dit
+# vanzelf niets meer. Stopt B-Living met een artikel: regel hier weghalen.
+OUDE_EANS_D = {
+    "440013-D": "8717774820131",
+    "440014-D": "8717774820148",
+    "440018-D": "8717774820186",
+    "440019-D": "8717774820193",
+    "440022-D": "8717774820223",
+    "440023-D": "8717774820230",
+    "440038-D": "8717774820384",
+    "440039-D": "8717774820391",
+    "440042-D": "8717774820421",
+    "440066-D": "8717774820667",
+    "440067-D": "8717774820674",
+    "440068-D": "8717774820681",
+    "440100-D": "8717774821008",
+    "440101-D": "8717774821015",
+    "440409-D": "8717774824092",
+    "440504-D": "8717774825044",
+    "440505-D": "8717774825051",
+    "440506-D": "8717774825068",
+    "440507-D": "8717774825075",
+    "440511-D": "8717774825112",
+    "440569-D": "8717774825693",
+    "440579-D": "8717774825792",
+    "440582-D": "8717774825822",
+    "440584-D": "8717774825846",
+    "440587-D": "8717774825877",
+    "440592-D": "8717774825921",
+    "440593-D": "8717774825938",
+    "440594-D": "8717774825945",
+    "440597-D": "8717774825976",
+    "440599-D": "8717774825990",
+    "440700-D": "8717774827000",
+    "440705-D": "8717774827055",
+    "440706-D": "8717774827062",
+    "440710-D": "8717774827109",
+    "440711-D": "8717774827116",
+    "440715-D": "8717774827154",
+    "440716-D": "8717774827161",
+    "440720-D": "8717774827208",
+    "440721-D": "8717774827215",
+    "440725-D": "8717774827253",
+    "440726-D": "8717774827260",
+    "7052GGJN01-D": "8717266380051",
+}
+
+# De fotolinks van 28 dec 2026: bij de 41 Sun Arts-artikelen staat sindsdien
+# het B-Living-logo in de feed. Alleen gebruikt zolang daar het logo staat
+# (LOGO_PAD). Na de feedwissel van 4 jan 2027 kunnen deze links stoppen.
+LOGO_PAD = "placeholder/default"
+OUDE_FOTO_BASIS = "https://www.b-living.eu/media/catalog/product/"
+OUDE_FOTOS_D = {
+    "440013-D": "4/4/440013-0-58ea53fe1aeb280cef2893fb423c97da98f74e427a6b60eda0caa00e42630950.jpg",
+    "440014-D": "4/4/440014-0-58ea53fe1aeb280cef2893fb423c97da98f74e427a6b60eda0caa00e42630950.jpg",
+    "440018-D": "4/4/440018-0-f5b1f6ae0ea86819facf7331a82626badb918f8e940a466c269921a9e3b48df2.jpg",
+    "440019-D": "4/4/440019-0-f5b1f6ae0ea86819facf7331a82626badb918f8e940a466c269921a9e3b48df2.jpg",
+    "440022-D": "4/4/440022-0-99f8f9a0f6bb75e33752a73bc3f2f9078861e594af8b6d73b770f698c30c9ef4.jpg",
+    "440023-D": "4/4/440023-0-99f8f9a0f6bb75e33752a73bc3f2f9078861e594af8b6d73b770f698c30c9ef4.jpg",
+    "440038-D": "4/4/440038-0-52b278ca5c94c34acab8c5dfb5b85a8109983a26a6947d30405ccdb793050a4b.jpg",
+    "440039-D": "4/4/440039-0-52b278ca5c94c34acab8c5dfb5b85a8109983a26a6947d30405ccdb793050a4b.jpg",
+    "440042-D": "4/4/440042-0-b2e51b3ff56ca79044190fc797da5c53e37d4534d30978fbf0c1435bb4fc1f32.jpg",
+    "440066-D": "4/4/440066-0-3111231b7e5872e111ac02563e90de02d027788564d9a0dc8c51921a2446e956.jpg",
+    "440067-D": "4/4/440067-0-3111231b7e5872e111ac02563e90de02d027788564d9a0dc8c51921a2446e956.jpg",
+    "440068-D": "4/4/440068-0-fb1951b407df2c0ca53fc884c2f3abf19939531882f670e6cedc2d5222d6fbf7.jpg",
+    "440100-D": "4/4/440100-0-25acbe978ce01a35b3b9cb202ce39bf17b37e32359967f242b9f138547ea4772.jpg",
+    "440101-D": "4/4/440101-0-25acbe978ce01a35b3b9cb202ce39bf17b37e32359967f242b9f138547ea4772.jpg",
+    "440409-D": "4/4/440409-0-79bb893bb2a4fe50ac14bcdef4c75e63f7d849cca4840c122d5f7afa463d5203.jpg",
+    "440504-D": "4/4/440504-0-32f6d68f627e12ef0ff166f3c3ab9c81f864279bfd4ee9eca2b8575bfedfd3d2.jpg",
+    "440505-D": "4/4/440505-0-32f6d68f627e12ef0ff166f3c3ab9c81f864279bfd4ee9eca2b8575bfedfd3d2.jpg",
+    "440506-D": "4/4/440506-0-746fec2f19fd704a1f3292d942f5a9d9adc1d74ef1ad00f9346b17aa15211f92.jpg",
+    "440507-D": "4/4/440507-0-746fec2f19fd704a1f3292d942f5a9d9adc1d74ef1ad00f9346b17aa15211f92.jpg",
+    "440511-D": "4/4/440511-0-075c67adbd3d2411786efca0c9a615f59a862a595f7820a9bc49b87376152467.jpg",
+    "440569-D": "4/4/440569-0-984a965220db7a751b8fca2b7ca1b8c914d1350493b3014de5e2518e0e3fc8fa.jpg",
+    "440579-D": "4/4/440579-0-984a965220db7a751b8fca2b7ca1b8c914d1350493b3014de5e2518e0e3fc8fa.jpg",
+    "440582-D": "4/4/440582-0-62e9be04b54ad3e3d6edb3faa0367394fd1ddd5e7705970af2109b3cc10ce168.jpg",
+    "440584-D": "4/4/440584-0-10a2bfe8bd4cb346d5b2bb7cccc76584c7742f3eb1c31500cc7e67663061bbdd.jpg",
+    "440587-D": "4/4/440587-0-7b7210f904814613b78d0a54f5a7be525ea8be35c6879ff558e2c38b73a84098.jpg",
+    "440592-D": "4/4/440592-0-62e9be04b54ad3e3d6edb3faa0367394fd1ddd5e7705970af2109b3cc10ce168.jpg",
+    "440593-D": "4/4/440593-0-8d6be5f7a63c1dcb70bb05c55d735f13958c3ec3c91e7ccee911f70bad9ac14e.jpg",
+    "440594-D": "4/4/440594-0-10a2bfe8bd4cb346d5b2bb7cccc76584c7742f3eb1c31500cc7e67663061bbdd.jpg",
+    "440597-D": "4/4/440597-0-7b7210f904814613b78d0a54f5a7be525ea8be35c6879ff558e2c38b73a84098.jpg",
+    "440599-D": "4/4/440599-0-5e97e72fa4901fce1e5a02fe5645bab08bb2880371bd0f878f8fb15ec5d23400.jpg",
+    "440700-D": "4/4/440700-0-cb9143eb53fb0972f509b5a60d3228da72ce8434638a732ecb5dc050017c9212.jpg",
+    "440705-D": "4/4/440705-0-08692fe3cb9237bef304538976d511c9091bc7b5568be5007b72bc9c49f26387.jpg",
+    "440706-D": "4/4/440706-0-8c354074aeb6d6b33950a9a405b1df41802e0602ab7d123fb791c7a865f991eb.jpg",
+    "440710-D": "4/4/440710-0-b568a6d3e92c7608d1b70c61e4b0d73e307f8952880579802eaec422de0a9e0c.jpg",
+    "440711-D": "4/4/440711-0-581a024e587da5dfe9f502233e82f43e54ed19e5fafb7c8f0925fbe83831eba6.jpg",
+    "440715-D": "4/4/440715-0-019fa5b9092e0a5fdadcce86824065cce737270592de083723f93781a9f091d0.jpg",
+    "440716-D": "4/4/440716-0-14baaaeb8b2945957bb5fe2f86346bbc8ce9bfe0950f4358b58dfb4164293e92.jpg",
+    "440720-D": "4/4/440720-0-fd4997adb8c434dd03a4583da16f2e46379c34e35dcb2f61d8950220581b2fbd.jpg",
+    "440721-D": "4/4/440721-0-5a9f18d380df5e616c2f4ad4320cd89832b5abf89e7256710049207beb71a1e1.jpg",
+    "440725-D": "4/4/440725-0-38b0c9eee3acfe1cc4a4ed1d94b8324e0745e2bbe21bbda1012bec813da9f476.jpg",
+    "440726-D": "4/4/440726-0-65bfe1bdf1f405c0a0e2e6214415ea5a229a6453ec150e8024face13952d7345.jpg",
+}
+
+
+def vul_oude_eans_aan(root):
+    """Zet oude EAN en foto terug bij de -D-artikelen (zie OUDE_EANS_D). Geeft het aantal wijzigingen."""
+    producten = root.findall('product')
+    in_gebruik = {(p.findtext('ean') or '').strip() for p in producten}
+    aantal = fotos = 0
+    for product in producten:
+        sku = (product.findtext('sku') or '').strip()
+        foto = product.find('image')
+        if sku in OUDE_FOTOS_D and foto is not None and LOGO_PAD in (foto.text or ''):
+            foto.text = OUDE_FOTO_BASIS + OUDE_FOTOS_D[sku]
+            fotos += 1
+        ean = OUDE_EANS_D.get(sku)
+        if not ean or (product.findtext('ean') or '').strip() or ean in in_gebruik:
+            continue
+        elem = product.find('ean')
+        if elem is None:
+            elem = ET.SubElement(product, 'ean')
+        elem.text = ean
+        in_gebruik.add(ean)
+        aantal += 1
+    if aantal:
+        print(f"   [FEED] oude EAN aangevuld bij {aantal} artikelen met -D")
+    if fotos:
+        print(f"   [FEED] oude foto i.p.v. logo bij {fotos} artikelen met -D")
+    return aantal + fotos
+
+
 class RepricingEngine:
     """Main repricing engine for Bol.com buybox optimization."""
 
@@ -256,6 +383,7 @@ class RepricingEngine:
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
+            aangevuld = vul_oude_eans_aan(root)
 
             # Controle op de feed (14 dec 2026, Peter: "ja bouw de controle
             # maar"). Aanleiding: B-Living krijgt op 4 jan 2027 een nieuw
@@ -290,7 +418,10 @@ class RepricingEngine:
 
             self.bliving_klantprijzen = prijzen
             self.bliving_titels = titels
-            self.bliving_feed_bytes = response.content
+            # Met aangevulde EAN's/foto's: die versie gebruiken, zodat ze ook in de XML
+            # voor Channable komen. Anders de feed byte voor byte.
+            self.bliving_feed_bytes = (ET.tostring(root, encoding='utf-8') if aangevuld
+                                       else response.content)
             print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living"
                   f" ({overgeslagen} van {totaal} producten zonder EAN of prijs overgeslagen)")
             self._save_bliving_cache(kopie)
@@ -635,6 +766,7 @@ class RepricingEngine:
                     print("   Error: geen feed van deze run en vorige repricing_current.xml niet te lezen - geen XML")
                     return False
                 root = ET.fromstring(basis)
+                vul_oude_eans_aan(root)   # vorige XML kan van voor de aanvulling zijn
                 hersteld = onbekend = 0
                 for product in root.findall('product'):
                     ean = product.findtext('ean', '').strip()
