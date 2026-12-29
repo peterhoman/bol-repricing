@@ -2592,3 +2592,6 @@ Aangevuld 29 dec: OUDE_FOTOS_D (41 links van 28-12). Vervangt het fotoveld allee
 daar het logo staat (pad placeholder/default); alle 41 geopend, echte productfoto's.
 De poef heeft een eigen foto. Na de feedwissel van 4 jan kunnen de oude links stoppen:
 dan nakijken. Peter vermoedt uitverkoop door de samenvoeging met Duif (1-1).
+**LIVE sinds 29 dec 14:32 (commit 49d3fe42).** Peter: "Ja, zet maar live. Ik wacht niet op
+Bas, de voorraad klopt." De tekst "NIET LIVE" hierboven is daarmee achterhaald. Controle
+op bol: 29-12 ~18:00 en 30-12 ~10:00. Stoppen: regels uit OUDE_EANS_D/OUDE_FOTOS_D halen.
