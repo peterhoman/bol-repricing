@@ -2563,3 +2563,15 @@ Peter uploadt GEEN nieuw bestand van 28 t/m 31 dec; eerste nieuwe vr 1 jan.
 De dagelijkse bordtaak "Export uploaden voor NL en BE" geldt die dagen dus niet.
 Zet Peter de levertijd later terug: TOT = de dag NA het terugzetten, upload de
 dag daarna. Nakijken op 1 jan: hoeveel winnaars ontdooit de sync (gewoon 0-10)?
+
+## DI 29 DEC: 42 B-LIVING-ARTIKELEN MET "-D" EN ZONDER EAN (alleen gemeten, niets aangepast)
+
+Sinds 29-12 heten 41 Sun Arts-artikelen (440...) in de feed 440...-D met een lege
+EAN; de poef 7052GGJN01-D had dat al. Het script koppelt op EAN en slaat ze dus
+over: geen fout, geen alarm (73 van 5288 zonder EAN, grens 10%). Van de 41 staan er
+23 in master_tracked, 9 daarvan in frozen, 12 in de CSV. Op bol.com NL (14:10)
+staan wij bij geen van de 41 oude EAN's als verkoper; 28 geven geen zoekresultaat,
+ook alle 9 uit frozen. Controle met 10 gewone artikelen: 9 goed, 1 zonder resultaat.
+Oorzaak (Channable?) en moment niet vastgesteld. Komt de EAN terug, dan pakt het
+script ze vanzelf op. Peter heeft Bas gemaild; de chat "B-living feed opAvantius-nieuw"
+legt het aan Peter voor. EAN niet zelf terugzetten zolang -D onduidelijk is.
