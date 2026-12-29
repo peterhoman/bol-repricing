@@ -1,22 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-14T08:15:01",
-    "duration_s": 274,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] upload van vandaag (05:50 UTC) - verse lijst",
-      "[MATCH] Checking 207 active EAN(s) for immediate price-matching...",
-      "[WARN] No EAN column found in CSV header - not removing anything",
-      "[MATCH] Matched (undercut competitor): 196",
-      "[MATCH] Already winning (frozen now): 11",
-      "[MATCH] Hit minimum price floor: 123",
-      "[MATCH] Check failed: 19",
-      "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-14T10:00:02",
     "duration_s": 157,
@@ -733,6 +716,22 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] sync overgeslagen sinds 28-12: levertijd tijdelijk 4-8 dagen (oud en nieuw), 30-12 terug naar 3-5; vanaf 01-01 weer normaal - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2026-12-29T08:15:00",
+    "duration_s": 359,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[LET OP] CSV is NIET van vandaag (laatste upload 2026-12-28T07:19 UTC) - snelstart draait op de oude lijst",
+      "[MATCH] Checking 180 active EAN(s) for immediate price-matching...",
+      "[MATCH] Matched (undercut competitor): 174",
+      "[MATCH] Already winning (frozen now): 6",
+      "[MATCH] Hit minimum price floor: 106",
+      "[MATCH] Check failed: 22",
+      "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
     ]
   }
 ]
