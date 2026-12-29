@@ -2575,3 +2575,16 @@ ook alle 9 uit frozen. Controle met 10 gewone artikelen: 9 goed, 1 zonder result
 Oorzaak (Channable?) en moment niet vastgesteld. Komt de EAN terug, dan pakt het
 script ze vanzelf op. Peter heeft Bas gemaild; de chat "B-living feed opAvantius-nieuw"
 legt het aan Peter voor. EAN niet zelf terugzetten zolang -D onduidelijk is.
+
+**KLAARGEZET, NIET LIVE (29 dec 14:30).** Lokale tak `klaar-oude-ean` (commit 56c4dbc7,
+alleen op Peters pc, niet gepusht): `vul_oude_eans_aan` + lijst OUDE_EANS_D (42 stuks)
+in phase2_repricing.py. Vult de oude EAN in als sku op -D eindigt, EAN leeg is en de EAN
+nergens anders staat; ook in de XML voor Channable en bij de bewaarde kopie. Getest
+oud/nieuw naast elkaar: alleen de 42 veranderen, 5246 andere gelijk, 9 bevroren prijzen
+kloppen, EAN terug in feed = feed letterlijk. Live zetten pas na Peters ja HIER en alleen
+als Bas zegt dat ze leverbaar blijven: cherry-pick op main + push tussen twee runs. Let op:
+op main in de projectmap werkt het meteen voor de pc-taken. Stopt het artikel: tak weggooien.
+Bluemate (Tiptopshop): alle 42 stonden bij ons op bol; 33 van de 41 zijn 29-12 01:40 nog
+gezien, de poef voor het laatst 23-12 (dag voor zijn -D). 8 al langer niet (27-10 t/m 5-12).
+Channable-uitleg: koppelt normaal op EAN ("Unique ID per item") en verwijdert aanbod dat
+niet in de run zit. Peters eigen instelling niet gezien (Channable vroeg om een inlog).
