@@ -2650,3 +2650,7 @@ Runs 30-12 08:05 t/m 09:35 groen.
 OPEN (voorstel aan Peter, 30-12): steekproef van 60 uit 4831 artikelen met EAN en voorraad >= 10:
 43 van ons op bol, 1 alleen andere verkoper, 16 geen zoekresultaat. Oorzaak niet onderzocht
 (nooit aangemeld, door bol/Channable geweigerd, of zoekfunctie). Alleen Peter kan in Channable kijken.
+Aanvulling: "geen zoekresultaat" betekende op 25 juli "Niet te koop" (te duur volgens bol,
+geen andere verkoper), zie kop `no_competitor.json`. Dat is ook hier de waarschijnlijkste
+verklaring voor 440042-D en de 16 uit de steekproef; nog niet bevestigd. Peter gevraagd
+om EAN 8717774820421 op te zoeken in het verkoopaccount.
