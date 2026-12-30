@@ -2681,3 +2681,25 @@ losse uploads in sync_buybox, probe_recovery, scheduled_run en `remove_eans_from
   8716522088847, 316,76.** Peter gevraagd om de konijnregel in Channable te laten zien. OPEN.
   BE-chat (30-12 ~12:40): poef staat ook op bol BE, 318,01, voorraad 9; andere 23 niet. Een
   Channable-regel moet dus in NL en BE (project 138815).
+
+## WO 30 DEC: PROEF "NIET TE KOOP" OMLAAG (NL, 7 artikelen, live 12:4x)
+Peter: "ja bouw de test maar" (vraag was: bouwen, testen en live zetten). Geen code gewijzigd:
+7 EAN's toegevoegd aan `no_competitor.json` EN `master_tracked.json` (allebei nodig: zonder
+master_tracked zet de ochtendtaak ze op de volle prijs). Zakken 0,50 per run, geen dagreset,
+nooit onder de bodem. 8 situaties nagespeeld, alles goed; andere artikelen ongewijzigd.
+Artikelen (volle prijs -> bodem): 8716522103731 vogelhuisje 24,92->21,39; 8717266351266 Easter
+Check 22,93->19,82; schorten 8717266051432, 051524, 051609, 051708 23,74->20,46; 8717266385759
+26,91->22,97. Op de bodem na ~9 runs, dus 30-12 eind van de middag.
+Voorgesteld waren er 12. Vijf eruit omdat Wohinl/Top Selectie onder onze bodem verkopen:
+8717266051500, 051463, 051586, 051685 (29,95-30,00; bodem 33,23) en 051487 (16,00; bodem 16,84).
+Verwachting bescheiden: drie andere schorten staan al op de bodem en zijn nog "Niet te koop".
+Meten: 1 en 4 januari op bol. TERUGDRAAIEN: de 7 uit beide bestanden halen (en uit frozen.json).
+Let op: de tellers 3864/182 en 28,52 (schort 8717266373060) zijn van het BE-account, niet NL.
+
+**Gevonden, nog niet aangepast:** bol geeft bij "geen zoekresultaat" nu HTTP 404. `check_buybox`
+meldt dan "search status 404" en niet "no product url in search results", dus de ochtendtaak zet
+niets nieuws meer op `no_competitor.json`. Zulke artikelen springen elke ochtend terug naar de
+volle prijs (bijv. 8717266373107). Aan Peter voorleggen.
+
+**Konijnpoef:** Channable-regel NL "uitsluiten poef konijn." zoekt op "poef konijn." MET punt; de
+titel is "poef konijn mix bruin 40x40x40cm". Punt weg in title en description. BE ook nakijken.
