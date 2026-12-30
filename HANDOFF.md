@@ -2718,3 +2718,11 @@ alles; datum onbekend. Om 14:56 nog 80x -D zonder EAN. De feed-chat kijkt 31-12 
 Getest met onze aanvulling (30-12): oud nummer terug met EAN = goed, ook als -D er nog naast staat
 of als -D zelf een EAN krijgt. Niet afgedekt: oud nummer terug ZONDER EAN; dan valt dat artikel uit
 onze lijst (de aanvulling kijkt alleen naar nummers op -D). Niet gebouwd; nakijken als ze terugkomen.
+CORRECTIE (feed-chat, 30-12): Bas schreef alleen dat het importeren niet goed ging en dat Inkoop alles
+corrigeert. Peter denkt dat -D bedoeld is en alleen lege EAN/foto de fout zijn. Beide kan dus:
+- Nummer blijft -D, met eigen EAN en foto: getest, goed; de waarde van B-Living gaat voor.
+- 7027GSM9121 en 7027GSM9802: oud nummer EN -D kunnen dan met dezelfde EAN in de feed staan. Uit de code:
+  een aanpassing van ons geldt per EAN en komt op beide regels, dus zelfde verkoopprijs; geen fout. Zonder
+  aanpassing houdt elke regel zijn eigen klantprijs (de feedprijs van beide paren is nu gelijk). Channable
+  krijgt wel twee regels met een EAN; wat het daarmee doet is niet gemeten, en bij verschil in voorraad
+  is onbekend welke regel wint. Nakijken zodra dit echt voorkomt.
