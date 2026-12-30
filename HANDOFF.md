@@ -2707,3 +2707,14 @@ NL-regel door Peter aangepast 30-12 ~12:55: "1 Gekozen items", 5115 voor / 5114 
 nog te controleren (16:17). BE: Peter meldt gedaan, nog niet gezien of de punt bij title weg is.
 BOL NL 30-12 13:00: poef is weg (account en bol.com; twee controleartikelen staan er nog). BE volgt.
 Proef: eerste stap run 13:05, zie commit van die run.
+Tweede stap run 14:05 (52755991488, groen): alle 7 weer ~0,50 lager (bijv. 8717266385759 26,41 -> 25,93).
+
+**B-Living tijdens run 13:05 (52746304527) onbereikbaar** (time-outs, run duurde 14m47s): bewaarde
+kopie gebruikt, 5284 artikelen, EAN's en foto's gelijk, voorraad die ene run niet ververst. Run 14:05
+kreeg de feed weer gewoon (5249 prijzen, kopie ververst). Om 13:35 en 14:35 is er GEEN run: hoort zo.
+
+**"-D", antwoord van Bas (30-12 10:15, via de feed-chat):** fout bij het importeren, Inkoop corrigeert
+alles; datum onbekend. Om 14:56 nog 80x -D zonder EAN. De feed-chat kijkt 31-12 's ochtends opnieuw.
+Getest met onze aanvulling (30-12): oud nummer terug met EAN = goed, ook als -D er nog naast staat
+of als -D zelf een EAN krijgt. Niet afgedekt: oud nummer terug ZONDER EAN; dan valt dat artikel uit
+onze lijst (de aanvulling kijkt alleen naar nummers op -D). Niet gebouwd; nakijken als ze terugkomen.
