@@ -2726,3 +2726,14 @@ corrigeert. Peter denkt dat -D bedoeld is en alleen lege EAN/foto de fout zijn. 
   aanpassing houdt elke regel zijn eigen klantprijs (de feedprijs van beide paren is nu gelijk). Channable
   krijgt wel twee regels met een EAN; wat het daarmee doet is niet gemeten, en bij verschil in voorraad
   is onbekend welke regel wint. Nakijken zodra dit echt voorkomt.
+
+**Controle 30-12 16:17:**
+- Poef QXPKM bol NL: nog steeds weg (zoeken geeft 404); drie winnaars ter vergelijking wel gevonden. NL KLAAR.
+- Runs 14:05, 15:05, 15:35 en 16:05 groen, feed normaal, audit schoon, 5284 artikelen.
+- Proef na 5 stappen (nu -> bodem): Chambray 24,49->22,97; Easter Check 20,53->19,82; vogelhuisje
+  22,50->21,39; vier schorten 21,30->20,46. Nog 2 a 4 runs te gaan.
+- **EERSTE TERUG OP BOL: Easter Check 8717266351266, 21,01, koopblok van ons, geen andere verkoper.**
+  Andere zes nog niet gevonden. (21,01 = prijs van run 15:35; bol liep dus een run achter.)
+- Nadeel gezien: GitHub-runs kijken niet op bol (check_buybox_live=False), alleen de pc-taken zetten
+  een winnaar vast. Easter Check zakt dus vandaag door naar de bodem 19,82, ~1,20 lager dan nodig.
+  Voor 1 artikel laten lopen; bij uitbreiding naar de 149 eerst iets bedenken (vaker controleren).
