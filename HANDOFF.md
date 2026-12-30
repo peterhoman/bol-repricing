@@ -2640,3 +2640,13 @@ gebleven, andere artikelen zelfde EAN/foto, geheugen opgeslagen. "NIET LIVE" en 
 hierboven zijn achterhaald. Controle 42 op bol 30-12 08:57: 31 terug (zelfde 11 weg).
 Let op bij prijsvergelijking: de ochtendtaak (08:15) zet Sun Arts direct op de bodem
 (440013: 201,22 -> 160,98), dat was op 23 en 28-12 ook zo; geen fout.
+**Controle bol 30-12 09:53: gelukt.** Eerste 42: 33 terug, alle 33 met exact onze lijstprijs,
+geen logo. Van de 34 die voor de -D op bol stonden mist alleen 440042-D (bol geeft geen
+zoekresultaat). De andere 8 waren volgens Bluemate al sinds 27-10 t/m 5-12 weg. Groep van 36:
+30 op bol, alle 30 met de lijstprijs; de 6 andere stonden er al niet (7001G4146, 7001G4148,
+7016GST6215, 7027GSM6059, 7027GSM6069, 7108S0600L). Ook 7027GSM9121 en 9802 (zonder -D) zijn
+nu niet van ons op bol; Bluemate zag ze voor het laatst op 2-9.
+Runs 30-12 08:05 t/m 09:35 groen.
+OPEN (voorstel aan Peter, 30-12): steekproef van 60 uit 4831 artikelen met EAN en voorraad >= 10:
+43 van ons op bol, 1 alleen andere verkoper, 16 geen zoekresultaat. Oorzaak niet onderzocht
+(nooit aangemeld, door bol/Channable geweigerd, of zoekfunctie). Alleen Peter kan in Channable kijken.
