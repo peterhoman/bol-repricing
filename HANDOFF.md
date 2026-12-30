@@ -2654,3 +2654,10 @@ Aanvulling: "geen zoekresultaat" betekende op 25 juli "Niet te koop" (te duur vo
 geen andere verkoper), zie kop `no_competitor.json`. Dat is ook hier de waarschijnlijkste
 verklaring voor 440042-D en de 16 uit de steekproef; nog niet bevestigd. Peter gevraagd
 om EAN 8717774820421 op te zoeken in het verkoopaccount.
+
+**Run 30-12 11:35 rood (52732063336): GitHub gaf weer fout 500 bij het uploaden van
+repricing_current.xml.** Zelfde als 29-12 16:05 (52548224669), dus 2x in 2 dagen. Niets met de
+-D-aanvulling te maken: feed, EAN's en prijzen waren klaar. Lijst van 11:05 bleef staan; run 12:05
+groen, zelfde 409 aanpassingen.
+OPEN (voorstel aan Peter, 30-12, nog geen ja): `upload_to_github` en `upload_json_to_github`
+opnieuw laten proberen bij 5xx/429/time-out (nu 1 poging), met per poging een verse sha.
