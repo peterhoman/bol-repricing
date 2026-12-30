@@ -8,6 +8,7 @@ import re
 import json
 import time
 import base64
+import hashlib
 import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
@@ -292,6 +293,61 @@ def vul_oude_eans_aan(root, artikelen=None, redenen=None, fotos_leven=None):
     for sku, reden in sorted(redenen.items()):
         print(f"   [FEED] LET OP: {sku} niet aangevuld: {reden}")
     return aantal + len(fotos)
+
+
+OPSLAAN_WACHT = (5, 15, 30)   # seconden na poging 1, 2 en 3; daarna opgeven
+
+
+def zet_op_github(naam, inhoud, bericht, wacht=OPSLAAN_WACHT):
+    """
+    Zet een bestand (bytes) op GitHub; geeft (gelukt, reden).
+
+    Waarom (30 dec 2026, Peter: "ja bouw maar"): GitHub gaf op 29 en 30 dec
+    een fout 500 bij het uploaden van de prijslijst en er was maar een poging.
+    Opnieuw proberen bij 5xx, 429 en verbindingsfouten; een andere 4xx is geen
+    storing en stopt meteen.
+
+    Elke poging haalt een verse sha op. Is die sinds de eerste poging veranderd,
+    dan is onze vorige poging toch gelukt (zelfde inhoud: klaar), of iemand
+    anders heeft het bestand bijgewerkt: dan NIET overschrijven.
+    """
+    api_url = f"https://api.github.com/repos/{os.getenv('GITHUB_REPO')}/contents/{naam}"
+    headers = {
+        "Authorization": f"Bearer {os.getenv('GITHUB_TOKEN')}",
+        "Accept": "application/vnd.github+json"
+    }
+    payload = {"message": bericht, "content": base64.b64encode(inhoud).decode("ascii")}
+    eigen_sha = hashlib.sha1(b"blob %d\0" % len(inhoud) + inhoud).hexdigest()
+    geprobeerd = False   # is er al een PUT verstuurd?
+    eerste_sha = None
+    pogingen = len(wacht) + 1
+    for poging in range(pogingen):
+        try:
+            r = requests.get(api_url, headers=headers, timeout=15)
+            if r.status_code == 429 or r.status_code >= 500:
+                reden = f"HTTP {r.status_code} bij opvragen"
+            else:
+                sha = r.json().get("sha") if r.status_code == 200 else None
+                if geprobeerd and sha != eerste_sha:
+                    if sha == eigen_sha:
+                        return True, "vorige poging was toch gelukt"
+                    return False, "bestand is intussen door iets anders bijgewerkt"
+                payload.pop("sha", None)
+                if sha:
+                    payload["sha"] = sha
+                geprobeerd, eerste_sha = True, sha
+                r = requests.put(api_url, headers=headers, json=payload, timeout=30)
+                if r.status_code in (200, 201):
+                    return True, ""
+                reden = f"HTTP {r.status_code}"
+                if r.status_code != 429 and r.status_code < 500:
+                    return False, f"{reden}: {r.text[:300]}"
+        except (requests.exceptions.RequestException, ValueError) as exc:
+            reden = type(exc).__name__
+        print(f"   [OPSLAAN] {naam} poging {poging + 1}/{pogingen} mislukt ({reden})")
+        if poging < len(wacht):
+            time.sleep(wacht[poging])
+    return False, reden
 
 
 class RepricingEngine:
@@ -975,82 +1031,41 @@ class RepricingEngine:
         """
         print(f"\n[GITHUB] Uploading {github_filename}...")
 
-        github_token = os.getenv("GITHUB_TOKEN")
-        github_repo = os.getenv("GITHUB_REPO")
-
-        if not github_token or not github_repo:
+        if not os.getenv("GITHUB_TOKEN") or not os.getenv("GITHUB_REPO"):
             print("   Error: GITHUB_TOKEN or GITHUB_REPO not set in .env")
             return False
-
-        api_url = f"https://api.github.com/repos/{github_repo}/contents/{github_filename}"
-        headers = {
-            "Authorization": f"Bearer {github_token}",
-            "Accept": "application/vnd.github+json"
-        }
 
         try:
             with open(file_path, 'rb') as f:
-                content_b64 = base64.b64encode(f.read()).decode('utf-8')
-
-            # Get existing file's SHA (required by GitHub API to update a file)
-            sha = None
-            get_response = requests.get(api_url, headers=headers, timeout=15)
-            if get_response.status_code == 200:
-                sha = get_response.json().get('sha')
-
-            payload = {
-                "message": f"Update repricing feed {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-                "content": content_b64
-            }
-            if sha:
-                payload["sha"] = sha
-
-            put_response = requests.put(api_url, headers=headers, json=payload, timeout=30)
-
-            if put_response.status_code in (200, 201):
-                print(f"   Uploaded successfully!")
-                return True
-            else:
-                print(f"   Error {put_response.status_code}: {put_response.text[:300]}")
-                return False
+                inhoud = f.read()
+            gelukt, reden = zet_op_github(
+                github_filename, inhoud,
+                f"Update repricing feed {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         except Exception as e:
             print(f"   Error: {e}")
             return False
+        if gelukt:
+            print("   Uploaded successfully!" + (f" ({reden})" if reden else ""))
+        else:
+            print(f"   Error {reden}")
+        return gelukt
 
     def upload_json_to_github(self, data: dict, github_filename: str) -> bool:
         """Upload a small JSON state file to GitHub (used to remember progress between runs)."""
-        content_b64 = base64.b64encode(json.dumps(data, indent=2).encode('utf-8')).decode('utf-8')
-
-        github_token = os.getenv("GITHUB_TOKEN")
-        github_repo = os.getenv("GITHUB_REPO")
-        if not github_token or not github_repo:
+        if not os.getenv("GITHUB_TOKEN") or not os.getenv("GITHUB_REPO"):
             print("   Error: GITHUB_TOKEN or GITHUB_REPO not set in .env")
             return False
 
-        api_url = f"https://api.github.com/repos/{github_repo}/contents/{github_filename}"
-        headers = {
-            "Authorization": f"Bearer {github_token}",
-            "Accept": "application/vnd.github+json"
-        }
-
+        inhoud = json.dumps(data, indent=2).encode('utf-8')
         try:
-            sha = None
-            get_response = requests.get(api_url, headers=headers, timeout=15)
-            if get_response.status_code == 200:
-                sha = get_response.json().get('sha')
-
-            payload = {
-                "message": f"Update {github_filename} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-                "content": content_b64
-            }
-            if sha:
-                payload["sha"] = sha
-
-            put_response = requests.put(api_url, headers=headers, json=payload, timeout=30)
-            return put_response.status_code in (200, 201)
+            gelukt, reden = zet_op_github(
+                github_filename, inhoud,
+                f"Update {github_filename} {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         except Exception as e:
-            print(f"   Error uploading {github_filename}: {e}")
-            return False
+            gelukt, reden = False, str(e)
+        if not gelukt:
+            print(f"   Error uploading {github_filename}: {reden}")
+        return gelukt
 
     def load_last_published_klantprijzen(self) -> dict:
         """
