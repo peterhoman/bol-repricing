@@ -2659,5 +2659,23 @@ om EAN 8717774820421 op te zoeken in het verkoopaccount.
 repricing_current.xml.** Zelfde als 29-12 16:05 (52548224669), dus 2x in 2 dagen. Niets met de
 -D-aanvulling te maken: feed, EAN's en prijzen waren klaar. Lijst van 11:05 bleef staan; run 12:05
 groen, zelfde 409 aanpassingen.
-OPEN (voorstel aan Peter, 30-12, nog geen ja): `upload_to_github` en `upload_json_to_github`
-opnieuw laten proberen bij 5xx/429/time-out (nu 1 poging), met per poging een verse sha.
+**LIVE 30-12 12:24 (9c18761b), Peter: "ja bouw maar test maar en zet maar live".** Nieuwe functie
+`zet_op_github` in `phase2_repricing.py`; beide uploadfuncties gebruiken die. 4 pogingen (wacht 5,
+15, 30 s) bij 5xx/429/verbindingsfout, andere 4xx stopt meteen. Per poging een verse sha: is die
+veranderd en is de inhoud van ons, dan was de vorige poging toch gelukt; is het iets anders, dan
+NIET overschrijven. 18 tests goed; eerste run 12:35 (52741616629) groen, 5284 artikelen. Het
+herhalen zelf is alleen in de tests gezien (nog geen echte storing sindsdien). Niet aangepast:
+losse uploads in sync_buybox, probe_recovery, scheduled_run en `remove_eans_from_csv`.
+
+**Waarom ~1 op de 4 artikelen niet op bol staat (30-12, schermafbeeldingen Peter).** Bol-account:
+3929 te koop, 149 niet te koop. Onze lijst: 5251 met EAN. Dus ~1170 staan niet in het account.
+- 440042-D: "Niet te koop", prijs 197,82, 1 ster (te duur). Hoort bij de 149.
+- De 149: te duur of productinformatie ontbreekt (Peter). In bol: Fouten 24, Verplicht 60. Veel
+  schorten (8 van 16 zichtbare), ook 7027GSM9802. Nog uitzoeken welk veld ontbreekt.
+- Knuffelkonijn QTLDKN23 staat niet in het account. Peter: waarschijnlijk een Channable-regel;
+  konijn mag niet op bol verkocht worden.
+- Steekproef per groep, van ons op bol: grote rollen folie 0/9 (382 in lijst), presentatiemateriaal
+  0/9 (57), knuffels 1/9 (44). Samen met konijnenvacht 507. Lijkt bewust, niet bevestigd.
+- ~700 zonder bekende reden (schatting). Voorraad verklaart het niet (<10: 21/25 wel op bol).
+- **LET OP: 1 van de 24 artikelen van konijnenvacht staat WEL van ons op bol: poef QXPKM, EAN
+  8716522088847, 316,76.** Peter gevraagd om de konijnregel in Channable te laten zien. OPEN.
