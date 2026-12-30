@@ -178,19 +178,101 @@ OUDE_FOTOS_D = {
 }
 
 
-def vul_oude_eans_aan(root):
-    """Zet oude EAN en foto terug bij de -D-artikelen (zie OUDE_EANS_D). Geeft het aantal wijzigingen."""
+# --- Geheugen voor "-D"-artikelen (30 dec 2026) ---
+# B-Living zet per nacht groepen artikelen op "-D", met lege EAN en het logo
+# als foto (29 dec 41, 30 dec 38). Daarom onthouden we per nummer de laatste
+# EAN en foto die B-Living ZELF gaf, in feed_geheugen.json op GitHub:
+# {"artikelen": {nummer: [ean, foto]}, "niet_aangevuld": {nummer: reden}}.
+# Regels:
+#  - een lege EAN, het logo of een EAN die dubbel in de feed staat (30 dec:
+#    7003GFBC02 kreeg de EAN van 7001BA009) overschrijft nooit iets bekends;
+#  - wat wij zelf invullen wordt niet onthouden, alleen de feed zelf;
+#  - geen prijzen of inkoopgegevens in dit bestand: de repo is openbaar.
+# De twee vaste lijsten hierboven blijven als vangnet.
+GEHEUGEN_FILE = "feed_geheugen.json"
+GEHEUGEN_FOTO_UREN = 20     # ~180 fotolinks wisselen dagelijks: daarvoor hooguit 1x per dag opslaan
+D_NIET_AANVULLEN = set()    # artikel echt laten stoppen: nummer MET -D hier zetten
+
+
+def _is_logo(foto):
+    return not foto or LOGO_PAD in foto
+
+
+def lees_feedwaarden(root):
+    """{nummer: [ean, foto]} zoals de feed ze geeft; '' = leeg, logo of dubbele EAN."""
+    producten = root.findall('product')
+    eans = [(p.findtext('ean') or '').strip() for p in producten]
+    vaak = {}
+    for ean in eans:
+        vaak[ean] = vaak.get(ean, 0) + 1
+    waarden = {}
+    for product, ean in zip(producten, eans):
+        sku = (product.findtext('sku') or '').strip()
+        if not sku:
+            continue
+        foto = (product.findtext('image') or '').strip()
+        foto = '' if _is_logo(foto) else foto.replace(OUDE_FOTO_BASIS, '', 1)
+        waarden[sku] = [ean if ean.isdigit() and vaak[ean] == 1 else '', foto]
+    return waarden
+
+
+def werk_geheugen_bij(artikelen, waarden):
+    """Neem nieuwe waarden over. Geeft (ean of nummer gewijzigd, alleen foto gewijzigd)."""
+    belangrijk = alleen_foto = False
+    for sku, (ean, foto) in waarden.items():
+        oud = artikelen.get(sku)
+        nieuw = [ean or (oud[0] if oud else ''), foto or (oud[1] if oud else '')]
+        if nieuw == oud or nieuw == ['', '']:
+            continue
+        if oud is None or oud[0] != nieuw[0]:
+            belangrijk = True
+        else:
+            alleen_foto = True
+        artikelen[sku] = nieuw
+    return belangrijk, alleen_foto
+
+
+def vul_oude_eans_aan(root, artikelen=None, redenen=None, fotos_leven=None):
+    """
+    Zet oude EAN en foto terug bij de -D-artikelen. Geeft het aantal wijzigingen.
+
+    artikelen: het geheugen (zie GEHEUGEN_FILE); zonder geheugen alleen de
+    vaste lijsten. redenen: dict die gevuld wordt met wat niet kon.
+    fotos_leven: functie die van een lijst links zegt of ze nog bestaan.
+    """
+    artikelen = artikelen or {}
+    redenen = {} if redenen is None else redenen
     producten = root.findall('product')
     in_gebruik = {(p.findtext('ean') or '').strip() for p in producten}
-    aantal = fotos = 0
+    nummers = {(p.findtext('sku') or '').strip() for p in producten}
+    aantal = 0
+    fotos = []
     for product in producten:
         sku = (product.findtext('sku') or '').strip()
-        foto = product.find('image')
-        if sku in OUDE_FOTOS_D and foto is not None and LOGO_PAD in (foto.text or ''):
-            foto.text = OUDE_FOTO_BASIS + OUDE_FOTOS_D[sku]
-            fotos += 1
-        ean = OUDE_EANS_D.get(sku)
-        if not ean or (product.findtext('ean') or '').strip() or ean in in_gebruik:
+        if not sku.endswith('-D') or sku in D_NIET_AANVULLEN:
+            continue
+        basis = sku[:-2]
+        eigen, oud = artikelen.get(sku) or ['', ''], artikelen.get(basis) or ['', '']
+        heeft_ean = (product.findtext('ean') or '').strip()
+        if not heeft_ean and basis in nummers:
+            # Oude nummer staat er zelf nog: dan zou de EAN dubbel komen.
+            redenen[sku] = "oude nummer staat nog in de feed"
+            continue
+
+        elem = product.find('image')
+        if elem is not None and _is_logo((elem.text or '').strip()):
+            link = eigen[1] or oud[1] or OUDE_FOTOS_D.get(sku, '')
+            if link:
+                fotos.append((elem, link if link.startswith('http') else OUDE_FOTO_BASIS + link))
+
+        if heeft_ean:
+            continue
+        ean = eigen[0] or oud[0] or OUDE_EANS_D.get(sku, '')
+        if not ean:
+            redenen[sku] = "geen oude EAN bekend"
+            continue
+        if ean in in_gebruik:
+            redenen[sku] = f"EAN {ean} staat al bij een ander artikel"
             continue
         elem = product.find('ean')
         if elem is None:
@@ -198,11 +280,18 @@ def vul_oude_eans_aan(root):
         elem.text = ean
         in_gebruik.add(ean)
         aantal += 1
+    if fotos and fotos_leven and not fotos_leven([link for _, link in fotos]):
+        print(f"   [FEED] LET OP: oude fotolinks bestaan niet meer, logo blijft staan bij {len(fotos)} artikelen met -D")
+        fotos = []
+    for elem, link in fotos:
+        elem.text = link
     if aantal:
         print(f"   [FEED] oude EAN aangevuld bij {aantal} artikelen met -D")
     if fotos:
-        print(f"   [FEED] oude foto i.p.v. logo bij {fotos} artikelen met -D")
-    return aantal + fotos
+        print(f"   [FEED] oude foto i.p.v. logo bij {len(fotos)} artikelen met -D")
+    for sku, reden in sorted(redenen.items()):
+        print(f"   [FEED] LET OP: {sku} niet aangevuld: {reden}")
+    return aantal + len(fotos)
 
 
 class RepricingEngine:
@@ -383,7 +472,12 @@ class RepricingEngine:
                 return self._load_bliving_cache(f"HTTP {response.status_code}")
 
             root = ET.fromstring(response.content)
-            aangevuld = vul_oude_eans_aan(root)
+            waarden = lees_feedwaarden(root)     # voor het aanvullen: alleen wat B-Living zelf geeft
+            # Niet leesbaar = run stopt (net als bij frozen.json), anders
+            # raken de -D-artikelen hun EAN kwijt en gaan ze van bol af.
+            geheugen = lees_statusbestand(GEHEUGEN_FILE, dict, api_eerst=True)
+            artikelen, redenen = dict(geheugen.get("artikelen") or {}), {}
+            aangevuld = vul_oude_eans_aan(root, artikelen, redenen, self._fotos_leven)
 
             # Controle op de feed (14 dec 2026, Peter: "ja bouw de controle
             # maar"). Aanleiding: B-Living krijgt op 4 jan 2027 een nieuw
@@ -425,6 +519,7 @@ class RepricingEngine:
             print(f"   Loaded {len(self.bliving_klantprijzen)} klantprijzen from B-Living"
                   f" ({overgeslagen} van {totaal} producten zonder EAN of prijs overgeslagen)")
             self._save_bliving_cache(kopie)
+            self._save_feed_geheugen(geheugen, artikelen, waarden, redenen)
             return True
         except ET.ParseError as e:
             # Antwoord is geen leesbare XML (bv. een webpagina i.p.v. de feed)
@@ -536,6 +631,50 @@ class RepricingEngine:
                 print(f"   [FEED] bewaarde feed ververst ({len(self.bliving_klantprijzen)} klantprijzen)")
         except Exception as e:
             print(f"   [FEED] bewaarde feed niet ververst ({e}) - geen gevolg")
+
+    @staticmethod
+    def _fotos_leven(links):
+        """
+        False als drie proeflinks alle drie zeker weg zijn; bij twijfel True.
+        B-Living geeft bij een verdwenen foto geen 404 maar het logo (gemeten
+        30 dec 2026), dus de inhoud wordt met het logo vergeleken.
+        """
+        logo = None
+        for link in links[::max(1, len(links) // 3)][:3]:
+            try:
+                r = requests.get(link, timeout=8, headers={"User-Agent": "Mozilla/5.0"})
+                if r.status_code in (404, 410):
+                    continue
+                if r.status_code != 200:
+                    return True
+                if "html" in (r.headers.get("Content-Type") or "").lower():
+                    continue
+                if logo is None:
+                    logo = requests.get(OUDE_FOTO_BASIS + LOGO_PAD + "/placholder_BL.png", timeout=8,
+                                        headers={"User-Agent": "Mozilla/5.0"}).content
+                if r.content != logo:
+                    return True
+            except Exception:
+                return True
+        return False
+
+    def _save_feed_geheugen(self, geheugen, artikelen, waarden, redenen):
+        """Pas aanroepen als de feed is goedgekeurd. Mislukken heeft geen gevolg."""
+        try:
+            belangrijk, alleen_foto = werk_geheugen_bij(artikelen, waarden)
+            if alleen_foto and not belangrijk:
+                leeftijd = datetime.now() - datetime.fromisoformat(geheugen.get("bijgewerkt") or "2000-01-01")
+                belangrijk = leeftijd > timedelta(hours=GEHEUGEN_FOTO_UREN)
+            if not belangrijk and redenen == (geheugen.get("niet_aangevuld") or {}):
+                return
+            data = {"bijgewerkt": datetime.now().isoformat(timespec="seconds"),
+                    "niet_aangevuld": redenen, "artikelen": artikelen}
+            if self.upload_json_to_github(data, GEHEUGEN_FILE):
+                print(f"   [FEED] geheugen EAN/foto bijgewerkt ({len(artikelen)} nummers)")
+            else:
+                print("   [FEED] geheugen EAN/foto niet opgeslagen - volgende run opnieuw")
+        except Exception as e:
+            print(f"   [FEED] geheugen EAN/foto niet opgeslagen ({e}) - volgende run opnieuw")
 
     def _load_bliving_cache(self, reden, cache=None):
         self.bliving_feed_bytes = None   # XML dan opbouwen uit de vorige XML + kopie
