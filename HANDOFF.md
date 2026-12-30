@@ -2705,3 +2705,5 @@ volle prijs (bijv. 8717266373107). Aan Peter voorleggen.
 titel is "poef konijn mix bruin 40x40x40cm". Punt weg in title en description. BE ook nakijken.
 NL-regel door Peter aangepast 30-12 ~12:55: "1 Gekozen items", 5115 voor / 5114 na, export voltooid. Op bol
 nog te controleren (16:17). BE: Peter meldt gedaan, nog niet gezien of de punt bij title weg is.
+BOL NL 30-12 13:00: poef is weg (account en bol.com; twee controleartikelen staan er nog). BE volgt.
+Proef: eerste stap run 13:05, zie commit van die run.
