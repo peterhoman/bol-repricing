@@ -2679,3 +2679,5 @@ losse uploads in sync_buybox, probe_recovery, scheduled_run en `remove_eans_from
 - ~700 zonder bekende reden (schatting). Voorraad verklaart het niet (<10: 21/25 wel op bol).
 - **LET OP: 1 van de 24 artikelen van konijnenvacht staat WEL van ons op bol: poef QXPKM, EAN
   8716522088847, 316,76.** Peter gevraagd om de konijnregel in Channable te laten zien. OPEN.
+  BE-chat (30-12 ~12:40): poef staat ook op bol BE, 318,01, voorraad 9; andere 23 niet. Een
+  Channable-regel moet dus in NL en BE (project 138815).
