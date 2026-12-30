@@ -2703,3 +2703,5 @@ volle prijs (bijv. 8717266373107). Aan Peter voorleggen.
 
 **Konijnpoef:** Channable-regel NL "uitsluiten poef konijn." zoekt op "poef konijn." MET punt; de
 titel is "poef konijn mix bruin 40x40x40cm". Punt weg in title en description. BE ook nakijken.
+NL-regel door Peter aangepast 30-12 ~12:55: "1 Gekozen items", 5115 voor / 5114 na, export voltooid. Op bol
+nog te controleren (16:17). BE: Peter meldt gedaan, nog niet gezien of de punt bij title weg is.
