@@ -2603,3 +2603,16 @@ Acht daarvan waren bij Bluemate al sinds 27-10 t/m 5-12 niet meer gezien; nieuw 
 alleen 820384, 820421 en 825822. Alle 11 hebben EAN en voorraad in onze lijst. 30-12 opnieuw.
 Run 29-12 16:05 rood: GitHub gaf fout 500 bij het uploaden van de prijslijst (run
 52548224669). Niets gewijzigd, 17:05 en 17:35 weer groen. Upload kent geen herhaalpoging.
+
+## WO 30 DEC: nog 38 artikelen "-D" zonder EAN (samen 80) - 36 KLAARGEZET, NIET LIVE
+Sinds de feed van de nacht 29/30-12 (eerste lijst zonder EAN: 30-12 08:05). Oude EAN's en
+fotolinks uit onze eigen lijst van 29-12 21:20 (af3b9d96). Klaar op lokale tak
+`klaar-oude-ean-2` (26ae83db, niet gepusht, alleen 76 regels erbij in OUDE_EANS_D en
+OUDE_FOTOS_D). Live pas na Peters eigen ja in deze chat: cherry-pick op main + push tussen
+twee runs. Bewust NIET erbij: 7027GSM9121-D en 7027GSM9802-D; het oude nummer staat daar met
+dezelfde EAN nog in de feed (voorraad verdeeld 15+109 en 20+385). Die blijven te koop met
+alleen de kleine voorraad. Test: alleen de 36 wijzigen (EAN, foto, 4 prijzen), rest van 5284
+gelijk, 10/10 bevroren prijzen goed, geen extra dubbele EAN, alle 36 foto's openen.
+bol 30-12 08:15: 30 van de 36 stonden er nog van ons (Channable had de nieuwe lijst nog niet
+verwerkt). Los hiervan: EAN 8717266005862 staat sinds vandaag bij twee kussens in de feed
+(7001BA009 Bloementuin oranje en 7003GFBC02 Flower Garden oranje): vraag voor B-Living.
