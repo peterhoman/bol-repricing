@@ -1,6 +1,9 @@
 {
-  "bijgewerkt": "2026-12-30T08:27:46",
-  "niet_aangevuld": {},
+  "bijgewerkt": "2026-12-30T08:05:44",
+  "niet_aangevuld": {
+    "7027GSM9121-D": "oude nummer staat nog in de feed",
+    "7027GSM9802-D": "oude nummer staat nog in de feed"
+  },
   "artikelen": {
     "10A1022-31BL-BR": [
       "8716536125958",
@@ -21441,6 +21444,10 @@
     "7001JB026": [
       "8717266009051",
       "7/0/7001jb026-0-261dada0abf4a4e975b36380ce49d9afd8305970ae503483ca3cebac4186e69b.jpg"
+    ],
+    "7052GGJN01-D": [
+      "",
+      "7/0/7052ggjn01-d-0-b26df3c286e4ee8d15b9d2b0fc71232402159ab3ebb03f8b2e6d87e0c5f9aa9d.jpg"
     ]
   }
 }
