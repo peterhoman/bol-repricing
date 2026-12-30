@@ -2616,3 +2616,21 @@ gelijk, 10/10 bevroren prijzen goed, geen extra dubbele EAN, alle 36 foto's open
 bol 30-12 08:15: 30 van de 36 stonden er nog van ons (Channable had de nieuwe lijst nog niet
 verwerkt). Los hiervan: EAN 8717266005862 staat sinds vandaag bij twee kussens in de feed
 (7001BA009 Bloementuin oranje en 7003GFBC02 Flower Garden oranje): vraag voor B-Living.
+
+### Automatische aanvulling "-D" (verzoek via de feed-chat): GEBOUWD EN GETEST, NIET LIVE
+Lokale tak `klaar-d-automatisch` (c9b166bf, niet gepusht). Vervangt de tak `klaar-oude-ean-2`:
+de 36 zitten er vanzelf in. Live pas na Peters eigen ja hier: cherry-pick + push tussen twee runs.
+- Nieuw bestand feed_geheugen.json: laatste EAN en foto per nummer die B-Living ZELF gaf
+  (5360 nummers, uit onze lijsten van 10 t/m 30-12). Geen prijzen erin (repo is openbaar).
+- Leeg, logo of een dubbele EAN overschrijft nooit iets bekends. Oude nummer nog in de feed,
+  EAN al elders of onbekend: niet invullen, regel "[FEED] LET OP" in het log en in
+  "niet_aangevuld" in het bestand. Geeft B-Living zelf weer iets, dan gaat dat voor.
+- Geheugen onleesbaar = run stopt zonder upload (zoals frozen.json). Artikel echt stoppen:
+  nummer met -D in D_NIET_AANVULLEN. De vaste lijsten blijven als vangnet.
+- ~180 fotolinks wisselen dagelijks in de feed: alleen-foto-wijzigingen hooguit 1x per 20 uur
+  opslaan. Verdwenen foto's: B-Living geeft dan status 200 met het LOGO (geen 404), dus
+  _fotos_leven vergelijkt drie proeflinks met het logo. Belangrijk na de feedwissel 4-1.
+- Test: 16 situaties goed (o.a. groep van 298 nieuwe -D, 52/52 bevroren prijzen goed); met de
+  feed van vandaag wijzigen alleen de 36, gelijk aan de klaargezette 36.
+
+Levertijd staat sinds 30-12 weer op 3-5 (Peter). Pauze t/m 31-12 blijft zo; upload 1-1 voor 08:10.
