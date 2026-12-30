@@ -2634,3 +2634,9 @@ de 36 zitten er vanzelf in. Live pas na Peters eigen ja hier: cherry-pick + push
   feed van vandaag wijzigen alleen de 36, gelijk aan de klaargezette 36.
 
 Levertijd staat sinds 30-12 weer op 3-5 (Peter). Pauze t/m 31-12 blijft zo; upload 1-1 voor 08:10.
+**LIVE sinds 30-12 08:55 (commit fd84b5f0).** Peter: "ja zet maar live". Eerste run (09:05,
+52708487326) groen: 78 van 80 -D met EAN, 77 foto's hersteld, 2 bewust overgeslagen, lijst 5284
+gebleven, andere artikelen zelfde EAN/foto, geheugen opgeslagen. "NIET LIVE" en "KLAARGEZET"
+hierboven zijn achterhaald. Controle 42 op bol 30-12 08:57: 31 terug (zelfde 11 weg).
+Let op bij prijsvergelijking: de ochtendtaak (08:15) zet Sun Arts direct op de bodem
+(440013: 201,22 -> 160,98), dat was op 23 en 28-12 ook zo; geen fout.
