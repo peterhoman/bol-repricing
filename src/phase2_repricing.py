@@ -295,6 +295,47 @@ def vul_oude_eans_aan(root, artikelen=None, redenen=None, fotos_leven=None):
     return aantal + len(fotos)
 
 
+# --- Artikelen die bol verbergt (31 dec 2026, Peter: "ook door NL laten bouwen") ---
+# Zijn wij de enige verkoper en te duur, dan verbergt bol het artikel. Vroeger
+# meldde de controle dan "no product url in search results"; sinds eind november
+# geeft bol HTTP 404. Alleen de oude tekst telde, dus er kwam niets meer op
+# no_competitor.json en die artikelen begonnen elke ochtend op de volle prijs.
+# Nu tellen beide, maar pas na TWEE ochtenden achter elkaar (BE mat 10 keer een
+# 404 van maar 1 ochtend). Een time-out of 403 telt nooit.
+# verborgen.json: {"date", "eans", "vorige": {"date", "eans"}} - "vorige" is er
+# zodat een tweede keer draaien op dezelfde dag niet als tweede ochtend telt.
+VERBORGEN_FILE = "verborgen.json"
+VERBORGEN_FOUTEN = ("no product url in search results", "search status 404")
+VERBORGEN_MAX_DAGEN = 3     # vorige ochtend mag hooguit zo oud zijn
+VERBORGEN_MAX_NIEUW = 20    # meer nieuwe op 1 ochtend = storing bij bol of winkel uit: niets doen
+
+
+def nieuw_verborgen(vandaag, verborgen, bestand, al_op_lijst):
+    """
+    Geeft (EAN's die nu op no_competitor mogen, nieuw verborgen.json, melding).
+
+    verborgen: EAN's die bol vanochtend verbergt. bestand: het oude
+    verborgen.json, of None als het er niet is / niet te lezen was.
+    """
+    bestand = bestand if isinstance(bestand, dict) else {}
+    vorige = bestand
+    if bestand.get("date") == vandaag.isoformat():
+        vorige = bestand.get("vorige") if isinstance(bestand.get("vorige"), dict) else {}
+    vorige = {"date": vorige.get("date"), "eans": vorige.get("eans") or []}
+    nieuw_bestand = {"date": vandaag.isoformat(), "eans": sorted(verborgen), "vorige": vorige}
+    try:
+        dagen = (vandaag - datetime.strptime(vorige["date"], "%Y-%m-%d").date()).days
+    except (TypeError, ValueError):
+        return set(), nieuw_bestand, "geen vorige ochtend bekend - vandaag alleen onthouden"
+    if not 1 <= dagen <= VERBORGEN_MAX_DAGEN:
+        return set(), nieuw_bestand, f"vorige ochtend is {dagen} dagen geleden - vandaag alleen onthouden"
+    nieuw = (set(verborgen) & set(vorige["eans"])) - set(al_op_lijst)
+    if len(nieuw) > VERBORGEN_MAX_NIEUW:
+        return set(), nieuw_bestand, (f"{len(nieuw)} nieuwe is te veel (max {VERBORGEN_MAX_NIEUW}): "
+                                      f"storing bij bol of winkel uit? Niets toegevoegd")
+    return nieuw, nieuw_bestand, f"{len(nieuw)} nieuw naar de bodemprijs: {sorted(nieuw)}"
+
+
 OPSLAAN_WACHT = (5, 15, 30)   # seconden na poging 1, 2 en 3; daarna opgeven
 
 
@@ -1096,7 +1137,8 @@ class RepricingEngine:
         """
         Fetch no_competitor.json from GitHub: a flat list of EANs (like
         master_tracked.json) for which a live buybox check returns
-        "no product url in search results".
+        "no product url in search results" or, since late November 2026,
+        "search status 404" (two mornings in a row, see VERBORGEN_FILE).
 
         IMPORTANT - what that error actually means: NOT that the article is
         delisted. It means bol.com's search yields no product page because
@@ -1709,7 +1751,10 @@ class RepricingEngine:
         frozen_lifted = self.clamp_frozen_to_floor(frozen)
         frozen_lifted += self.clamp_frozen_to_normal_price(frozen)
 
-        candidates = (set(self.products.keys()) | big_gap.keys() | master_tracked) - set(frozen.keys())
+        # no_competitor hoort er zelf ook bij: anders valt een EAN dat alleen
+        # daar staat uit de XML en springt het terug naar de volle prijs.
+        candidates = (set(self.products.keys()) | big_gap.keys() | master_tracked
+                      | no_competitor) - set(frozen.keys())
         candidates = {ean for ean in candidates if ean in self.bliving_klantprijzen}
 
         session = requests.Session()
@@ -1717,6 +1762,8 @@ class RepricingEngine:
         newly_won = {}
         at_minimum = 0
         failed = 0
+        verborgen = set()       # verbergt bol vanochtend (zie VERBORGEN_FILE)
+        weer_te_zien = set()    # stond op no_competitor, heeft weer een productpagina
 
         print(f"\n[MATCH] Checking {len(candidates)} active EAN(s) for immediate price-matching...")
 
@@ -1724,15 +1771,16 @@ class RepricingEngine:
             result = self.check_buybox(ean, session)
             if not result.get("found"):
                 failed += 1
-                # "no product url in search results" specifically means there
-                # is no active seller at all - our own offer is "Niet te koop"
-                # because it's too expensive. Flag it so the cloud run exempts
-                # it from the daily reset and keeps stepping it down (see
-                # load_no_competitor). ONLY this exact error: a timeout or
-                # rate-limit must never land here, or a temporary glitch would
-                # permanently exempt an article from the daily reset.
-                if result.get("error") == "no product url in search results":
-                    no_competitor.add(ean)
+                # No search result at all means there is no active seller - our
+                # own offer is "Niet te koop" because it's too expensive.
+                # Remember it; after two mornings in a row it goes on
+                # no_competitor, so the cloud run exempts it from the daily
+                # reset and keeps stepping it down (see load_no_competitor).
+                # ONLY these errors: a timeout or rate-limit must never land
+                # here, or a temporary glitch would permanently exempt an
+                # article from the daily reset.
+                if result.get("error") in VERBORGEN_FOUTEN:
+                    verborgen.add(ean)
                 # Hold the last published (reduced) klantprijs instead of
                 # dropping the EAN from `adjustments` - a dropped EAN gets
                 # regenerated at the fresh FULL klantprijs, silently
@@ -1745,7 +1793,9 @@ class RepricingEngine:
 
             # A product page resolved, so there IS an active seller again -
             # this EAN no longer belongs on the no-competitor list.
-            no_competitor.discard(ean)
+            if ean in no_competitor:
+                no_competitor.discard(ean)
+                weer_te_zien.add(ean)
 
             if result.get("has_buybox"):
                 # Already winning right now - freeze it instead of matching.
@@ -1779,6 +1829,19 @@ class RepricingEngine:
 
             if (i + 1) % 50 == 0:
                 print(f"   {i+1}/{len(candidates)} checked...")
+
+        # Twee ochtenden achter elkaar verborgen: naar de bodem laten zakken.
+        # Mislukt het lezen, dan vandaag niets toevoegen; de snelstart gaat door.
+        from datetime import date
+        try:
+            bestand = lees_statusbestand(VERBORGEN_FILE, dict, api_eerst=True)
+        except SystemExit:
+            bestand = None
+        nieuw, verborgen_nu, melding = nieuw_verborgen(date.today(), verborgen, bestand, no_competitor)
+        no_competitor |= nieuw
+        for ean in nieuw:
+            big_gap.pop(ean, None)   # anders stappen van EUR10 i.p.v. EUR0,50
+        print(f"[MATCH] Verborgen door bol: {len(verborgen)}; {melding}")
 
         # Newly-won EANs must be merged into frozen BEFORE the XML is
         # generated: the match loop deliberately skips winners (they go to
@@ -1817,8 +1880,13 @@ class RepricingEngine:
         # no-competitor list (that would keep stepping a won price down).
         no_competitor -= set(newly_won)
         self.upload_json_to_github(sorted(no_competitor), "no_competitor.json")
+        self.upload_json_to_github(verborgen_nu, VERBORGEN_FILE)
+        # Van de lijst af maar niet gewonnen: moet gevolgd blijven, anders
+        # zet de volgende cloudrun hem op de volle prijs.
+        kwijt = weer_te_zien - set(newly_won) - master_tracked
+        if kwijt:
+            self.upload_json_to_github(sorted(master_tracked | kwijt), "master_tracked.json")
 
-        from datetime import date
         self.upload_json_to_github({"date": date.today().isoformat()}, "state.json")
 
         print(f"\n[MATCH] Matched (undercut competitor): {len(adjustments) - len(frozen)}")
