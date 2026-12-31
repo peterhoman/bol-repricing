@@ -1,15 +1,5 @@
 [
   {
-    "task": "probe_check",
-    "started": "2026-12-16T11:30:01",
-    "duration_s": 1,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[DONE] No probes currently in progress"
-    ]
-  },
-  {
     "task": "sync",
     "started": "2026-12-16T13:30:01",
     "duration_s": 543,
@@ -720,6 +710,16 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] probe_start overgeslagen sinds 28-12: levertijd tijdelijk 4-8 dagen (oud en nieuw), 30-12 terug naar 3-5; vanaf 01-01 weer normaal - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "probe_check",
+    "started": "2026-12-31T11:30:01",
+    "duration_s": 1,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[DONE] No probes currently in progress"
     ]
   }
 ]
