@@ -2767,3 +2767,9 @@ Mislukte controles in de ochtend: 7-8 begin november, 13-25 sinds eind november.
 - verborgen.json is al gevuld met de 23 van vandaag: live voor 1-1 08:15 = dan meteen de 13 erbij.
 - Test: 32 van 32 goed, oud en nieuw naast elkaar met echte gegevens; overige artikelen gelijk.
 - Verwacht geen wonderen: 6 proefartikelen en 4 oudere staan op de bodem en zijn nog verborgen.
+
+**Vastgezette artikelen die bol verbergt (tweede bericht BE, 31-12; Peter daar: "ja bouwen en aan NL doorgeven"):**
+gemeten 09:31, 255 bevroren: 16 geven een 404. 10 daarvan staan niet in de B-Living-feed (terecht weg). 6 wel:
+de konijnpoef QXPKM (bewust uitgesloten) en 5 die al op hun bodem staan (KGDSHT, 7018GGAC04, 7067GJCU01,
+7001G4148-D, 7016GJCU01). Bij NL levert de aanpassing nu dus niets op (BE: 12 gevallen, 5 op volle prijs).
+Niet gebouwd; advies aan Peter: nu niet doen. Wel zo: zakt een vast artikel ooit niet mee, dan opnieuw meten.
