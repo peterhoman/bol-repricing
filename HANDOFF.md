@@ -2751,3 +2751,19 @@ de nieuwe kent bol niet. Verwacht: na de volgende Channable-import vallen ze van
 volglijsten. OPEN: Peter vragen om de oude EAN vast te zetten tot Bas antwoordt; vraag aan Bas.
 **Proef:** alle 7 op de bodem en vanochtend laag gebleven. Easter Check vastgezet op 19,83 en te koop;
 andere 6 om 08:53 nog niet op bol. Alle runs sinds 30-12 13:05 groen.
+
+## DO 31 DEC: DOOR BOL VERBORGEN ARTIKELEN (404) - GEBOUWD EN GETEST, NIET LIVE
+Verzoek via de BE-chat (Peter daar: "ja bouwen en ook door NL laten bouwen"). Live bij NL pas na Peters
+ja hier. Lokale tak `klaar-verborgen` (niet gepusht): cherry-pick + push tussen twee runs.
+Gemeten 31-12 09:24: 171 actieve artikelen, 23 door bol verborgen, waarvan 13 niet op no_competitor en
+dus elke ochtend terug naar bijna de volle prijs (o.a. 6 plakfolies, schapenvacht QXVTLB, 440042-D).
+Mislukte controles in de ochtend: 7-8 begin november, 13-25 sinds eind november.
+- `verborgen.json` onthoudt wat bol 's ochtends verbergt; twee ochtenden achter elkaar = op no_competitor,
+  dan stappen van 0,50 tot de bodem. Vorige ochtend max 3 dagen oud, zelfde dag telt niet dubbel.
+- Rem: meer dan 20 nieuwe op een ochtend = niets toevoegen. Time-out/403 telt nooit.
+- EAN dat alleen op no_competitor staat wordt nu ook meegenomen (sprong anders naar de volle prijs).
+- Bewust ANDERS dan BE (die gaat meteen naar de bodem): stappen van 0,50. De ochtendtaak kan een duur
+  artikel dan onderweg al vastzetten (440042-D: vol 201,22, bodem 160,97; Easter Check kwam terug op 21,01).
+- verborgen.json is al gevuld met de 23 van vandaag: live voor 1-1 08:15 = dan meteen de 13 erbij.
+- Test: 32 van 32 goed, oud en nieuw naast elkaar met echte gegevens; overige artikelen gelijk.
+- Verwacht geen wonderen: 6 proefartikelen en 4 oudere staan op de bodem en zijn nog verborgen.
