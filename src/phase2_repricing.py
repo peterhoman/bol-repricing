@@ -179,6 +179,40 @@ OUDE_FOTOS_D = {
 }
 
 
+# --- Tijdelijk: oude EAN vasthouden bij 3 kussens (31 dec 2026, Peter: ja) ---
+# B-Living gaf ze in de nacht van 31 dec een andere EAN. Bol kent de nieuwe niet
+# en verkoopt ze onder de oude (juiste product, van ons), dus met de nieuwe
+# verdwijnen ze van bol. De vraag ligt bij Inkoop van B-Living.
+# {nummer: (EAN uit de feed, EAN die wij gebruiken)}. Werkt alleen zolang de
+# feed precies die eerste EAN geeft; elke andere waarde van B-Living gaat voor.
+# Blijken de nieuwe EAN's goed: regels hier weghalen.
+EAN_VASTHOUDEN = {
+    "7003GFBS21": ("8717266006531", "8717266386343"),   # Jumbo Dots kussen geel
+    "7003GGRA05": ("8717266009020", "8717266433382"),   # Boston kussen groen
+    "7003GGRH33": ("8717266009365", "8717266001659"),   # Twisted Brooklyn kussen groen
+}
+
+
+def houd_oude_eans_vast(producten, redenen):
+    """Zet bij EAN_VASTHOUDEN de oude EAN terug. Geeft het aantal wijzigingen."""
+    in_gebruik = {(p.findtext('ean') or '').strip() for p in producten}
+    aantal = 0
+    for product in producten:
+        sku = (product.findtext('sku') or '').strip()
+        feed_ean, ean = EAN_VASTHOUDEN.get(sku, (None, None))
+        if not ean or (product.findtext('ean') or '').strip() != feed_ean:
+            continue
+        if ean in in_gebruik:
+            redenen[sku] = f"oude EAN {ean} staat al bij een ander artikel"
+            continue
+        product.find('ean').text = ean
+        in_gebruik.add(ean)
+        aantal += 1
+    if aantal:
+        print(f"   [FEED] oude EAN vastgehouden bij {aantal} artikelen (EAN_VASTHOUDEN)")
+    return aantal
+
+
 # --- Geheugen voor "-D"-artikelen (30 dec 2026) ---
 # B-Living zet per nacht groepen artikelen op "-D", met lege EAN en het logo
 # als foto (29 dec 41, 30 dec 38). Daarom onthouden we per nummer de laatste
@@ -244,6 +278,7 @@ def vul_oude_eans_aan(root, artikelen=None, redenen=None, fotos_leven=None):
     artikelen = artikelen or {}
     redenen = {} if redenen is None else redenen
     producten = root.findall('product')
+    vastgehouden = houd_oude_eans_vast(producten, redenen)
     in_gebruik = {(p.findtext('ean') or '').strip() for p in producten}
     nummers = {(p.findtext('sku') or '').strip() for p in producten}
     aantal = 0
@@ -292,7 +327,7 @@ def vul_oude_eans_aan(root, artikelen=None, redenen=None, fotos_leven=None):
         print(f"   [FEED] oude foto i.p.v. logo bij {len(fotos)} artikelen met -D")
     for sku, reden in sorted(redenen.items()):
         print(f"   [FEED] LET OP: {sku} niet aangevuld: {reden}")
-    return aantal + len(fotos)
+    return vastgehouden + aantal + len(fotos)
 
 
 # --- Artikelen die bol verbergt (31 dec 2026, Peter: "ook door NL laten bouwen") ---
