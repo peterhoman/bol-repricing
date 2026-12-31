@@ -1,18 +1,5 @@
 [
   {
-    "task": "probe_start",
-    "started": "2026-12-16T10:00:01",
-    "duration_s": 158,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[OPTIMIZE] 200 bevroren artikel(en) nakijken op echte concurrentprijzen...",
-      "[OPTIMIZE] verhoogd: 4 (vlak-onder-verkoper 0, trager 0, geen concurrent 4) | met rust gelaten: 112 | overgeslagen: 79 = nooit-verkoper 21 + even snel 42 + sneller 15 + onleesbaar 0 + cooldown 0 + geen conc. wacht 1 + geen conc. geblokkeerd 0 | mislukt: 5",
-      "[OPTIMIZE] opbrengst: EUR 18.70 per verkoopcyclus",
-      "[DONE] frozen.json bijgewerkt en feed getriggerd"
-    ]
-  },
-  {
     "task": "probe_check",
     "started": "2026-12-16T11:30:01",
     "duration_s": 1,
@@ -723,6 +710,16 @@
       "[MATCH] Hit minimum price floor: 117",
       "[MATCH] Check failed: 25",
       "[MATCH] No competitor (no active seller, exempt from daily reset): 13"
+    ]
+  },
+  {
+    "task": "probe_start",
+    "started": "2026-12-31T10:00:01",
+    "duration_s": 0,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[WINKEL DICHT] probe_start overgeslagen sinds 28-12: levertijd tijdelijk 4-8 dagen (oud en nieuw), 30-12 terug naar 3-5; vanaf 01-01 weer normaal - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan. Bevroren prijzen blijven staan."
     ]
   }
 ]
