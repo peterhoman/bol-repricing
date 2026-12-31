@@ -2737,3 +2737,17 @@ corrigeert. Peter denkt dat -D bedoeld is en alleen lege EAN/foto de fout zijn. 
 - Nadeel gezien: GitHub-runs kijken niet op bol (check_buybox_live=False), alleen de pc-taken zetten
   een winnaar vast. Easter Check zakt dus vandaag door naar de bodem 19,82, ~1,20 lager dan nodig.
   Voor 1 artikel laten lopen; bij uitbreiding naar de 149 eerst iets bedenken (vaker controleren).
+
+## DO 31 DEC: EAN'S VAN -D TERUG, 3 KUSSENS KREGEN EEN ANDERE EAN
+Feed 31-12 (bericht feed-chat, zelf nagekeken 08:53): alle 80 -D hebben hun oude EAN terug, "-D" blijft,
+79 nog met logo; onze foto-aanvulling werkt (79 hersteld, 0 logo's in de lijst). 7027GSM9121/9802 staan
+er alleen nog als -D: geen dubbele EAN. Lijst 5278 (7 nummers weg, 1 nieuw). 7003GFBC02 nog verkeerd.
+**Drie andere EAN's gewijzigd (sinds minstens 15-7 ongewijzigd):**
+- 7003GFBS21 Jumbo Dots geel: 8717266386343 -> 8717266006531
+- 7003GGRA05 Boston groen: 8717266433382 -> 8717266009020
+- 7003GGRH33 Twisted Brooklyn groen: 8717266001659 -> 8717266009365
+Bol 08:53: oude EAN's zijn het juiste product en van ons te koop (27,92 / 32,00 / 47,84, enige verkoper);
+de nieuwe kent bol niet. Verwacht: na de volgende Channable-import vallen ze van bol. Niet in onze
+volglijsten. OPEN: Peter vragen om de oude EAN vast te zetten tot Bas antwoordt; vraag aan Bas.
+**Proef:** alle 7 op de bodem en vanochtend laag gebleven. Easter Check vastgezet op 19,83 en te koop;
+andere 6 om 08:53 nog niet op bol. Alle runs sinds 30-12 13:05 groen.
