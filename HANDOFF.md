@@ -2752,7 +2752,7 @@ volglijsten. OPEN: Peter vragen om de oude EAN vast te zetten tot Bas antwoordt;
 **Proef:** alle 7 op de bodem en vanochtend laag gebleven. Easter Check vastgezet op 19,83 en te koop;
 andere 6 om 08:53 nog niet op bol. Alle runs sinds 30-12 13:05 groen.
 
-## DO 31 DEC: DOOR BOL VERBORGEN ARTIKELEN (404) - GEBOUWD EN GETEST, NIET LIVE
+## DO 31 DEC: DOOR BOL VERBORGEN ARTIKELEN (404) - LIVE SINDS 31-12 10:00
 Verzoek via de BE-chat (Peter daar: "ja bouwen en ook door NL laten bouwen"). Live bij NL pas na Peters
 ja hier. Lokale tak `klaar-verborgen` (niet gepusht): cherry-pick + push tussen twee runs.
 Gemeten 31-12 09:24: 171 actieve artikelen, 23 door bol verborgen, waarvan 13 niet op no_competitor en
@@ -2773,3 +2773,13 @@ gemeten 09:31, 255 bevroren: 16 geven een 404. 10 daarvan staan niet in de B-Liv
 de konijnpoef QXPKM (bewust uitgesloten) en 5 die al op hun bodem staan (KGDSHT, 7018GGAC04, 7067GJCU01,
 7001G4148-D, 7016GJCU01). Bij NL levert de aanpassing nu dus niets op (BE: 12 gevallen, 5 op volle prijs).
 Niet gebouwd; advies aan Peter: nu niet doen. Wel zo: zakt een vast artikel ooit niet mee, dan opnieuw meten.
+
+**LIVE 31-12 10:00 (Peter: "1 en 2 ja"), commits 01cc9e54 en 11882473:**
+1. Verborgen artikelen (404), zie hierboven. Eerste keer dat het iets doet: ochtendtaak 1-1 08:15.
+   Verwacht in het log: "[MATCH] Verborgen door bol: ..; .. nieuw naar de bodemprijs" (ongeveer 13).
+2. EAN_VASTHOUDEN: oude EAN bij 7003GFBS21, 7003GGRA05 en 7003GGRH33. Werkt alleen zolang de feed precies
+   de nieuwe EAN geeft; elke andere waarde van B-Living gaat voor. ZODRA INKOOP ANTWOORDT: nieuwe EAN's
+   goed = regels weghalen (en dan verdwijnen ze waarschijnlijk van bol tot bol die EAN's kent); oude goed =
+   niets doen, na herstel in de feed kan de lijst leeg.
+Tests 32/32 en 10/10. Run 10:05 (52936486785) groen: alleen deze 3 EAN's anders, niets duurder, 5278
+artikelen, audit schoon. 10:06 alle drie nog van ons te koop op bol. BE heeft dit apart te beslissen.
