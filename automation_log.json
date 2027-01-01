@@ -1,21 +1,5 @@
 [
   {
-    "task": "morning",
-    "started": "2026-12-17T08:15:00",
-    "duration_s": 296,
-    "exit_code": 0,
-    "result": "ok",
-    "summary": [
-      "[CSV] upload van vandaag (05:41 UTC) - verse lijst",
-      "[MATCH] Checking 210 active EAN(s) for immediate price-matching...",
-      "[MATCH] Matched (undercut competitor): 210",
-      "[MATCH] Already winning (frozen now): 0",
-      "[MATCH] Hit minimum price floor: 129",
-      "[MATCH] Check failed: 19",
-      "[MATCH] No competitor (no active seller, exempt from daily reset): 8"
-    ]
-  },
-  {
     "task": "probe_start",
     "started": "2026-12-17T10:00:01",
     "duration_s": 163,
@@ -719,6 +703,23 @@
     "result": "ok",
     "summary": [
       "[WINKEL DICHT] sync overgeslagen sinds 28-12: levertijd tijdelijk 4-8 dagen (oud en nieuw), 30-12 terug naar 3-5; vanaf 01-01 weer normaal - sync zou bevroren winnaars ontdooien, optimize zou verhogen terwijl we zwakker staan. Bevroren prijzen blijven staan."
+    ]
+  },
+  {
+    "task": "morning",
+    "started": "2027-01-01T08:15:01",
+    "duration_s": 242,
+    "exit_code": 0,
+    "result": "ok",
+    "summary": [
+      "[CSV] upload van vandaag (01:01 UTC) - verse lijst",
+      "[MATCH] Checking 181 active EAN(s) for immediate price-matching...",
+      "[MATCH] Verborgen door bol: 23; 13 nieuw naar de bodemprijs: ['3700837100849', '3700837146403', '3700837155283', '3700837155580', '3700837161345', '3700837165299', '8716522054484', '8717266051555', '8717266051647', '8717266342349', '8717266373077', '8717266373107', '8717774820421']",
+      "[MATCH] Matched (undercut competitor): 177",
+      "[MATCH] Already winning (frozen now): 4",
+      "[MATCH] Hit minimum price floor: 123",
+      "[MATCH] Check failed: 25",
+      "[MATCH] No competitor (no active seller, exempt from daily reset): 26"
     ]
   }
 ]
