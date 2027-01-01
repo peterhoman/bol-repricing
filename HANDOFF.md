@@ -2800,3 +2800,17 @@ artikelen, audit schoon. 10:06 alle drie nog van ons te koop op bol. BE heeft di
   Lijst 5276. Gemeld aan de feed-chat en de BE-chat.
 - **Runs:** alle runs sinds 31-12 10:05 groen t/m 1-1 08:35. Die laatste (53107700516) duurde 14,5 min:
   B-Living onbereikbaar, bewaarde kopie gebruikt, 5245 EAN's gelijk, audit schoon.
+
+**Controle 1-1 13:52 (eerste sync na de pauze van 28 t/m 31-12):**
+- Sync 13:30 goed (exit 0, 531 s): 249 vastgezette artikelen bekeken, **5 vrijgegeven** (gewoon is 0-10), 0 nieuwe
+  winnaars; frozen 244. Geen extra schade van de pauze. De 5: 8716522058116 (Sjoek 29,89), 8716522068320 en
+  8716522078145 (Fovelo 17,95 / 16,95) = anderen onder onze bodem; 8717266342493 (wij 15,99 en de goedkoopste);
+  8716522103847 (bol toont alleen Dream-Living 39,95, ons aanbod niet, terwijl het in onze lijst staat op 32,70).
+  Alle 5 staan op hun bodem en staan weer in de CSV.
+- Optimize 10:00 goed: 200 bekeken, 0 verhoogd (76 zonder concurrent wachten op bevestiging, 6 mislukt).
+  probe_check 11:30 goed: niets lopend. Runs 09:05 t/m 13:38 allemaal groen.
+- **95 nieuwe "-D" op bol (13:53):** 67 van ons te koop, 28 niet op bol. Vergeleken met dezelfde soorten ZONDER
+  -D: banners 7170..AV 6 van 6 te koop, display-banners 7171..AE 0 van 6, schilderijen 7705/7805 0 van 13,
+  gistfles/mand 0 van 2. Bij die soorten ligt het dus niet aan de -D. 4 banners 7170..-D (BGO01AV, BGX01AV,
+  DID01AV, DPC01AV) ontbreken wel; oorzaak onbekend, geen meting van voor de wisseling.
+- Verborgen/proef: van de 26 op no_competitor is alleen het vastgezette Aspen-kussen te koop; de 13 zakken nog.
