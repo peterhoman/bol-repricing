@@ -2783,3 +2783,20 @@ Niet gebouwd; advies aan Peter: nu niet doen. Wel zo: zakt een vast artikel ooit
    niets doen, na herstel in de feed kan de lijst leeg.
 Tests 32/32 en 10/10. Run 10:05 (52936486785) groen: alleen deze 3 EAN's anders, niets duurder, 5278
 artikelen, audit schoon. 10:06 alle drie nog van ons te koop op bol. BE heeft dit apart te beslissen.
+
+## VR 1 JAN 2027: CONTROLE 08:42 (verborgen artikelen, proef, feed)
+- CSV van Peter stond er om 02:01 (125 artikelen). Ochtendtaak 08:15 goed (exit 0, 242 s).
+- **Verborgen artikelen werken:** log "Verborgen door bol: 23; 13 nieuw naar de bodemprijs". no_competitor
+  13 -> 26, precies de 13 die verwacht waren. Dagreset van 08:05 zette ze nog een keer bijna op de volle
+  prijs (hoort zo), run 08:35 deed de eerste stap van 0,50. Niets onder de bodem, geen EAN's gewijzigd.
+  Of ze terugkomen op bol is nog niet te zeggen: folies/ovenwanten zijn na 3-7 runs op de bodem, 440042-D
+  en QXVTLB veel later.
+- **3 kussens** (EAN_VASTHOUDEN): oude EAN's nog van ons te koop op bol (27,92 / 32,00 / 47,84).
+- **Proef 7 artikelen:** nog steeds 1 van 7 op bol (Easter Check 8717266351266, 19,83). De andere 6 staan
+  sinds 30-12 avond op de bodem en zijn na twee nachten nog verborgen. Eindoordeel 4-1.
+- **Feed: 95 artikelen erbij met "-D"** (80 -> 175), ontstaan tussen run 31-12 21:20 en 1-1 08:05, weer
+  zonder EAN en met logo als foto. Onze aanvulling ving alles op (95 EAN's, 174 foto's, 0 logo's): EAN, foto,
+  prijs en voorraad van alle 95 gelijk aan 31-12. Weg uit de feed: 7170DHV01AV (banner) en 7001JB026 (kussen).
+  Lijst 5276. Gemeld aan de feed-chat en de BE-chat.
+- **Runs:** alle runs sinds 31-12 10:05 groen t/m 1-1 08:35. Die laatste (53107700516) duurde 14,5 min:
+  B-Living onbereikbaar, bewaarde kopie gebruikt, 5245 EAN's gelijk, audit schoon.
